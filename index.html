@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Emu's Sentence Builder (Shareable)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&family=Noto+Nastaliq+Urdu:wght@500;600;700&family=Noto+Sans+SC:wght@500;700;900&family=Noto+Sans+Devanagari:wght@500;700;900&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-top:#7dd3fc; --sky-bottom:#e0f2fe;
+    --ground:#86c06c; --ground-dark:#5da244;
+    --ink:#1e293b; --ink-soft:#475569;
+    --card:#ffffff; --card-border:#e2e8f0;
+    --track-rail:#64748b; --track-wood:#92400e;
+    --cS:#2563eb; --cS-dark:#1d4ed8;
+    --cV:#dc2626; --cV-dark:#b91c1c;
+    --cO:#16a34a; --cO-dark:#15803d;
+    --cM:#eab308; --cM-dark:#a16207;
+    --cL:#f97316; --cL-dark:#ea580c;
+    --sun:#facc15; --accent:#f97316; --accent-dark:#ea580c;
+    --tile:#fff7ed; --tile-border:#fdba74;
+    --shadow:0 10px 25px rgba(15,23,42,.12);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --sky-top:#0f172a; --sky-bottom:#1e293b;
+      --ground:#14532d; --ground-dark:#166534;
+      --ink:#f1f5f9; --ink-soft:#cbd5e1;
+      --card:#1e293b; --card-border:#334155;
+      --track-rail:#94a3b8; --track-wood:#b45309;
+      --tile:#292524; --tile-border:#9a3412;
+      --shadow:0 10px 25px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bottom) 55%,var(--ground) 55.2%,var(--ground-dark) 100%);
+    background-attachment:fixed;min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  button,select,input,textarea{font-family:inherit;min-height:44px}
+  h1,h2,h3,.display{font-family:"Baloo 2","Nunito",sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 16px 40px;position:relative}
+  .f-urdu{font-family:"Noto Nastaliq Urdu",serif}
+  .f-ar{font-family:"Noto Naskh Arabic",serif}
+  .f-zh{font-family:"Noto Sans SC",sans-serif}
+  .f-hi{font-family:"Noto Sans Devanagari",sans-serif}
+
+  header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .title-block h1{font-size:clamp(27px,5vw,42px);line-height:1.05;margin:0;font-weight:800}
+  .title-block h1 .emu{color:var(--accent-dark)}
+  @media (prefers-color-scheme: dark){.title-block h1 .emu{color:#fdba74}}
+  .title-block p{margin:6px 0 0;color:var(--ink-soft);font-weight:700;font-size:15px;max-width:48ch}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .pill{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--card-border);
+    border-radius:999px;padding:6px 8px 6px 14px;box-shadow:var(--shadow);font-weight:800;font-size:14px}
+  .pill select{border:none;background:transparent;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;padding:6px 4px;min-height:36px;max-width:180px}
+  .icon-btn{width:44px;height:44px;border-radius:999px;border:2px solid var(--card-border);background:var(--card);
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow);color:var(--ink);font-size:20px}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .legend .chip{display:flex;align-items:center;gap:7px;background:var(--card);border:2px solid var(--card-border);
+    border-radius:999px;padding:6px 12px 6px 7px;font-weight:800;font-size:13.5px;box-shadow:var(--shadow)}
+  .legend .sw{width:26px;height:26px;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;
+    font-family:"Baloo 2";font-weight:800;font-size:15px;flex:0 0 auto}
+  .sw-S{background:var(--cS)} .sw-V{background:var(--cV)} .sw-O{background:var(--cO)}
+  .sw-M{background:var(--cM);color:#422006!important} .sw-L{background:var(--cL)}
+
+  .tabs{display:flex;gap:8px;background:var(--card);border:2px solid var(--card-border);border-radius:999px;padding:6px;box-shadow:var(--shadow);margin-bottom:16px}
+  .tab{flex:1;border:none;background:transparent;border-radius:999px;padding:10px 8px;font-family:"Baloo 2";font-weight:700;font-size:15.5px;cursor:pointer;color:var(--ink-soft);min-height:44px}
+  .tab.active{background:var(--accent);color:#fff;box-shadow:0 4px 10px rgba(249,115,22,.35)}
+
+  .card{background:var(--card);border:2px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:22px}
+  .card h3{margin:18px 0 8px;font-size:18px}
+  .muted{color:var(--ink-soft);font-weight:700}
+  .small{font-size:13.5px}
+
+  .clue-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .clue-emoji{font-size:56px;line-height:1;background:var(--tile);border:2px solid var(--tile-border);border-radius:18px;width:92px;height:92px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .clue-text{flex:1 1 220px;min-width:0}
+  .pattern-badge{display:inline-block;background:var(--cS);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;margin-bottom:6px}
+  .clue-text h2{margin:0 0 4px;font-size:21px}
+  .clue-text p{margin:0;color:var(--ink-soft);font-weight:700}
+  .note-line{margin-top:8px;font-size:14px;font-weight:700;color:var(--ink-soft)}
+  .note-line b{color:var(--accent-dark)}
+  @media (prefers-color-scheme: dark){.note-line b{color:#fdba74}}
+  .clue-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:999px;padding:10px 18px;font-family:"Baloo 2";font-weight:700;font-size:15px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);background:transparent}
+  .btn-primary{background:var(--cS);color:#fff}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-accent:disabled{opacity:.45;cursor:not-allowed}
+  .btn-ghost{border:2px solid var(--card-border);background:var(--card)}
+  .progress-line{margin-top:12px;font-weight:800;color:var(--ink-soft);font-size:14px}
+
+  /* ---------- Train ----------
+     Carriages are narrow and tall, flexing equally across one no-wrap row so
+     every sentence train fits on a single line. Type scales with the number
+     of carriages (--cars, set inline) and the station width (cqw units):
+     the word stays readable while transliteration, part of speech and gloss
+     stack beneath it in smaller type, wrapping inside the carriage. */
+  .station{position:relative;padding:14px 2px 4px;overflow:hidden;container-type:inline-size}
+  .train-scroll{padding:6px 0 2px}
+  .train-wrap{--cars:4;display:flex;flex-wrap:nowrap;align-items:stretch;
+    gap:clamp(2px,.8cqw,6px);padding:4px 3px 0}
+  .train-wrap.center{justify-content:safe center}
+  .engine{font-size:52px;font-size:clamp(20px,calc(60cqw/var(--cars)),52px);line-height:1;
+    flex:0 0 auto;align-self:flex-end;padding-bottom:14px}
+  .rtl .engine{transform:scaleX(-1)}
+  .car{flex:1 1 0;min-width:0;max-width:88px;min-height:150px;border-radius:12px 12px 8px 8px;
+    color:#fff;text-align:center;padding:10px 3px 7px;position:relative;
+    display:flex;flex-direction:column;align-items:center;
+    box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 4px 10px rgba(15,23,42,.18)}
+  .car .w{font-weight:800;font-size:16.5px;font-size:clamp(10.5px,calc(27cqw/var(--cars)),16.5px);
+    line-height:1.3;overflow-wrap:anywhere;hyphens:auto;min-height:2.6em;width:100%;
+    display:flex;align-items:center;justify-content:center}
+  .car .w.f-urdu,.car .w.f-ar{line-height:1.75}
+  .car .tr{hyphens:auto;font-size:11px;font-size:clamp(8px,calc(20cqw/var(--cars)),11.5px);font-weight:700;
+    opacity:.92;line-height:1.25;min-height:2.5em;width:100%;overflow-wrap:anywhere;margin-top:3px}
+  .car .pos{hyphens:auto;font-size:10px;font-size:clamp(7.5px,calc(18cqw/var(--cars)),10.5px);font-weight:800;
+    opacity:.95;line-height:1.3;width:100%;overflow-wrap:anywhere;margin-top:3px}
+  .car .gloss{hyphens:auto;font-size:9.5px;font-size:clamp(7.5px,calc(17.5cqw/var(--cars)),10px);font-weight:600;
+    font-style:italic;opacity:.85;line-height:1.3;width:100%;overflow-wrap:anywhere;margin-top:2px}
+  .tile .gloss{font-size:10px;font-weight:600;font-style:italic;opacity:.85;line-height:1.25;overflow-wrap:anywhere}
+  .car .rolebadge{position:absolute;top:-8px;inset-inline-start:-3px;width:20px;height:20px;border-radius:999px;
+    background:#fff;color:#1e293b;border:2px solid rgba(15,23,42,.25);font-family:"Baloo 2";font-weight:800;font-size:11.5px;
+    display:flex;align-items:center;justify-content:center;z-index:1}
+  .car .wheels{display:flex;justify-content:space-around;margin-top:auto;padding-top:8px;width:100%}
+  .car .wheels i{width:14px;height:14px;border-radius:999px;background:#1e293b;border:3px solid #94a3b8;display:block;flex:0 0 auto}
+  .car-S{background:linear-gradient(180deg,#3b82f6,var(--cS-dark))}
+  .car-V{background:linear-gradient(180deg,#ef4444,var(--cV-dark))}
+  .car-O{background:linear-gradient(180deg,#22c55e,var(--cO-dark))}
+  .car-M{background:linear-gradient(180deg,#facc15,#ca8a04);color:#422006}
+  .car-L{background:linear-gradient(180deg,#fb923c,var(--cL-dark))}
+  .car.slot-ghost{background:transparent;border:3px dashed var(--card-border);color:var(--ink-soft);box-shadow:none;cursor:default}
+  .car.slot-ghost .w{opacity:.55}
+  .car.slot-ghost.g-S{border-color:var(--cS)} .car.slot-ghost.g-V{border-color:var(--cV)}
+  .car.slot-ghost.g-O{border-color:var(--cO)} .car.slot-ghost.g-M{border-color:var(--cM)}
+  .car.slot-ghost.g-L{border-color:var(--cL)}
+  button.car{border:none;cursor:pointer;font-family:inherit}
+  .track{height:14px;margin:2px 0 0;border-top:4px solid var(--track-rail);
+    background:repeating-linear-gradient(90deg,var(--track-wood) 0 10px,transparent 10px 34px);
+    background-size:100% 8px;background-repeat:repeat-x;background-position:bottom}
+  .depart-ltr{transition:transform 1.6s ease-in;transform:translateX(-115%)}
+  .depart-rtl{transition:transform 1.6s ease-in;transform:translateX(115%)}
+  @media (prefers-reduced-motion:reduce){.depart-ltr,.depart-rtl{transition:none}}
+  .shake{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  @media (prefers-reduced-motion:reduce){.shake{animation:none}}
+
+  .tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tile{border:none;cursor:pointer;border-radius:12px;color:#fff;text-align:center;padding:12px 5px 10px;
+    flex:1 1 62px;min-width:0;max-width:96px;min-height:90px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 4px 10px rgba(15,23,42,.16);font-family:inherit;position:relative}
+  .tile .w{font-weight:800;font-size:15px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto;width:100%}
+  .tile .w.f-urdu,.tile .w.f-ar{line-height:1.75}
+  .tile .tr{font-size:11px;font-weight:700;opacity:.92;line-height:1.25;overflow-wrap:anywhere;width:100%;margin-top:3px}
+  .tile .pos{hyphens:auto;font-size:9.5px;font-weight:800;opacity:.95;line-height:1.3;overflow-wrap:anywhere;width:100%;margin-top:3px}
+  .tile.used{opacity:.25;pointer-events:none}
+  .tile.hint-glow{outline:4px solid var(--sun);outline-offset:2px}
+  .tile-S{background:linear-gradient(180deg,#3b82f6,var(--cS-dark))}
+  .tile-V{background:linear-gradient(180deg,#ef4444,var(--cV-dark))}
+  .tile-O{background:linear-gradient(180deg,#22c55e,var(--cO-dark))}
+  .tile-M{background:linear-gradient(180deg,#facc15,#ca8a04);color:#422006}
+  .tile-L{background:linear-gradient(180deg,#fb923c,var(--cL-dark))}
+
+  .bank-group{margin-top:14px}
+  .bank-group h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .bank-group .tiles{margin-top:0}
+  .bank-group .tile{flex-basis:58px;max-width:88px;min-height:88px;padding:10px 5px 9px}
+  .bank-group .tile .w{font-size:15.5px}
+
+  .msg{margin-top:14px;font-weight:800;font-size:16px;min-height:24px}
+  .msg.good{color:var(--cO-dark)} .msg.bad{color:var(--cV-dark)}
+  @media (prefers-color-scheme: dark){.msg.good{color:#4ade80}.msg.bad{color:#f87171}}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+
+  /* ---------- Depot ---------- */
+  details.depot-lang{border:2px solid var(--card-border);border-radius:16px;margin-bottom:10px;background:var(--card)}
+  details.depot-lang summary{cursor:pointer;font-family:"Baloo 2";font-weight:700;font-size:17px;padding:12px 16px;
+    display:flex;align-items:center;gap:10px;list-style:none;min-height:48px}
+  details.depot-lang summary::-webkit-details-marker{display:none}
+  details.depot-lang summary .count{background:var(--accent);color:#fff;border-radius:999px;font-size:13px;padding:2px 10px;font-family:"Nunito";font-weight:800}
+  details.depot-lang summary .chev{margin-left:auto;color:var(--ink-soft)}
+  .depot-list{padding:0 16px 14px}
+  .depot-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--card-border)}
+  .depot-item .sent{flex:1;min-width:0}
+  .depot-item .sent .txt{font-weight:800;font-size:17px;line-height:1.5}
+  .depot-item .sent .meta{font-size:13px;color:var(--ink-soft);font-weight:700}
+  .mini-btn{border:2px solid var(--card-border);background:var(--card);border-radius:999px;width:44px;height:44px;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;color:var(--ink);flex:0 0 auto}
+  .role-dots{display:inline-flex;gap:3px;vertical-align:middle;margin-inline-end:6px}
+  .role-dots i{width:14px;height:14px;border-radius:4px;color:#fff;font-size:9.5px;font-style:normal;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center}
+  .rd-S{background:var(--cS)} .rd-V{background:var(--cV)} .rd-O{background:var(--cO)}
+  .rd-M{background:var(--cM);color:#422006!important} .rd-L{background:var(--cL)}
+
+  /* ---------- Forms ---------- */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.form-grid{grid-template-columns:1fr}}
+  label.field{display:block;font-weight:800;font-size:14px}
+  label.field span{display:block;margin-bottom:5px}
+  label.field input,label.field textarea,label.field select{width:100%;border:2px solid var(--card-border);border-radius:12px;
+    padding:10px 12px;font-size:16px;background:var(--card);color:var(--ink);font-weight:700}
+  .role-picker{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .rp-chip{border:2px solid var(--card-border);border-radius:14px;padding:8px 10px;text-align:center;background:var(--tile)}
+  .rp-chip .w{font-weight:800;font-size:18px;margin-bottom:6px}
+  .rp-chip select{min-height:40px;border-radius:9px;border:2px solid var(--card-border);font-weight:800;background:var(--card);color:var(--ink);padding:4px 6px}
+  .badge{display:inline-block;background:var(--sun);color:#422006;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+  .studio-item{border-top:1px solid var(--card-border);padding:12px 0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .studio-item .sent{flex:1;min-width:200px}
+  .rec-dot{color:var(--cV);font-weight:800}
+  footer.note{color:var(--ink-soft);font-weight:700;font-size:13.5px;padding:4px 6px 0;line-height:1.55}
+  @media (max-width:560px){
+    /* Reclaim side padding so the single-line train gets nearly the full
+       phone width: the station (and its track) runs edge to edge in the card. */
+    .wrap{padding:14px 8px 36px}
+    .card{padding:14px 11px}
+    .station{margin-inline:-11px;padding-inline:5px}
+    .car{min-height:138px;padding:9px 2px 6px;border-radius:10px 10px 7px 7px}
+    .car .wheels i{width:11px;height:11px;border-width:2px}
+    .tile{flex-basis:56px;min-height:86px}
+    .clue-emoji{width:76px;height:76px;font-size:46px}
+    .tab{font-size:14px;padding:10px 4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>🚂 <span class="emu">Emu's</span> Sentence Builder (Shareable)</h1>
+      <p>Build sentences carriage by carriage — every carriage is one word. Pick a language, then drive your sentence train out of the station!</p>
+    </div>
+    <div class="controls">
+      <label class="pill">Language
+        <select id="langSelect" aria-label="Choose a language"></select>
+      </label>
+      <button class="icon-btn" id="langHear" aria-label="Hear the language name">🔊</button>
+    </div>
+  </header>
+
+  <div class="legend" aria-label="Carriage colour legend">
+    <span class="chip"><span class="sw sw-S">S</span> Subject</span>
+    <span class="chip"><span class="sw sw-V">V</span> Verb</span>
+    <span class="chip"><span class="sw sw-O">O</span> Object</span>
+    <span class="chip"><span class="sw sw-M">M</span> Modifier</span>
+    <span class="chip"><span class="sw sw-L">L</span> Linker</span>
+  </div>
+
+  <nav class="tabs" aria-label="Modes">
+    <button class="tab active" id="tab-guided" data-mode="guided">🧭 Guided Trips</button>
+    <button class="tab" id="tab-free" data-mode="free">🛠️ Free Build</button>
+    <button class="tab" id="tab-depot" data-mode="depot">🚉 My Sentence Train Depot</button>
+  </nav>
+
+  <main id="main"></main>
+
+  <section id="studio" hidden></section>
+
+  <footer class="note">
+    <p>🔊 Speaker buttons play pre-recorded clips. Urdu and Kashmiri have no recording voice of their own, so their clips use the closest spoken forms through a Hindi voice — Kashmiri central vowels (ə, ɨ) and palatalisation may sound different from a Kashmiri speaker. In the Kashmiri studio you can record your own pronunciation. A few sentences have no recording yet, so they show no speaker button.</p>
+    <p>This shareable copy saves nothing between visits, except Kashmiri studio sentences and corrections, which stay in this browser on this device only. Parked depot trains last for this visit.</p>
+  </footer>
+</div>
+<audio id="player" preload="none"></audio>
+<script>
+"use strict";
+var DATA = {"langs": [{"code": "en", "name": "English", "dir": "ltr", "font": "f-lat", "joiner": " ", "sentences": [{"id": "en01", "pattern": "Declarative · SVO", "clue": "🐱", "meaning": "The cat drinks milk.", "note": "The basic English order: Subject + Verb + Object.", "tokens": [["The", "M", "article", "", ""], ["cat", "S", "noun", "", ""], ["drinks", "V", "verb", "", ""], ["milk.", "O", "noun", "", ""]], "audio": "assets/sent-en01.mp3", "text": "The cat drinks milk."}, {"id": "en02", "pattern": "Declarative · SVO", "clue": "📖", "meaning": "She reads a book.", "note": "", "tokens": [["She", "S", "pronoun", "", ""], ["reads", "V", "verb", "", ""], ["a", "M", "article", "", ""], ["book.", "O", "noun", "", ""]], "audio": "assets/sent-en02.mp3", "text": "She reads a book."}, {"id": "en03", "pattern": "Declarative · SVO", "clue": "⚽", "meaning": "The boys play football.", "note": "", "tokens": [["The", "M", "article", "", ""], ["boys", "S", "noun", "", ""], ["play", "V", "verb", "", ""], ["football.", "O", "noun", "", ""]], "audio": "assets/sent-en03.mp3", "text": "The boys play football."}, {"id": "en04", "pattern": "Declarative · SVO", "clue": "🍎", "meaning": "I eat an apple every day.", "note": "A time modifier (every day) rides yellow at the end.", "tokens": [["I", "S", "pronoun", "", ""], ["eat", "V", "verb", "", ""], ["an", "M", "article", "", ""], ["apple", "O", "noun", "", ""], ["every", "M", "determiner", "", ""], ["day.", "M", "noun (time)", "", ""]], "audio": "assets/sent-en04.mp3", "text": "I eat an apple every day."}, {"id": "en05", "pattern": "Declarative · SV", "clue": "🐦", "meaning": "The bird sings.", "note": "No object: Subject + Verb is a complete sentence.", "tokens": [["The", "M", "article", "", ""], ["bird", "S", "noun", "", ""], ["sings.", "V", "verb", "", ""]], "audio": "assets/sent-en05.mp3", "text": "The bird sings."}, {"id": "en06", "pattern": "Declarative · SV", "clue": "🏃", "meaning": "We run fast.", "note": "An adverb modifier (fast) describes the verb.", "tokens": [["We", "S", "pronoun", "", ""], ["run", "V", "verb", "", ""], ["fast.", "M", "adverb", "", ""]], "audio": "assets/sent-en06.mp3", "text": "We run fast."}, {"id": "en07", "pattern": "Declarative · SV", "clue": "🌧️", "meaning": "It rains in winter.", "note": "", "tokens": [["It", "S", "pronoun", "", ""], ["rains", "V", "verb", "", ""], ["in", "L", "preposition", "", ""], ["winter.", "O", "noun", "", ""]], "audio": "assets/sent-en07.mp3", "text": "It rains in winter."}, {"id": "en08", "pattern": "Declarative · SVC", "clue": "😊", "meaning": "She is happy.", "note": "A linking verb (is) + complement (happy, yellow).", "tokens": [["She", "S", "pronoun", "", ""], ["is", "V", "linking verb", "", ""], ["happy.", "M", "adjective (complement)", "", ""]], "audio": "assets/sent-en08.mp3", "text": "She is happy."}, {"id": "en09", "pattern": "Declarative · SVC", "clue": "👩‍🏫", "meaning": "My mother is a teacher.", "note": "", "tokens": [["My", "M", "possessive determiner", "", ""], ["mother", "S", "noun", "", ""], ["is", "V", "linking verb", "", ""], ["a", "M", "article", "", ""], ["teacher.", "O", "noun (complement)", "", ""]], "audio": "assets/sent-en09.mp3", "text": "My mother is a teacher."}, {"id": "en10", "pattern": "Declarative · SVC", "clue": "🍲", "meaning": "The soup smells good.", "note": "Smell, taste, look and feel can be linking verbs too.", "tokens": [["The", "M", "article", "", ""], ["soup", "S", "noun", "", ""], ["smells", "V", "linking verb", "", ""], ["good.", "M", "adjective (complement)", "", ""]], "audio": "assets/sent-en10.mp3", "text": "The soup smells good."}, {"id": "en11", "pattern": "Declarative · SVOO", "clue": "🎁", "meaning": "She gave me a gift.", "note": "Two objects: me (indirect) and a gift (direct) — both green.", "tokens": [["She", "S", "pronoun", "", ""], ["gave", "V", "verb", "", ""], ["me", "O", "pronoun (indirect object)", "", ""], ["a", "M", "article", "", ""], ["gift.", "O", "noun (direct object)", "", ""]], "audio": "assets/sent-en11.mp3", "text": "She gave me a gift."}, {"id": "en12", "pattern": "Declarative · SVOO", "clue": "✉️", "meaning": "He sent his friend a letter.", "note": "", "tokens": [["He", "S", "pronoun", "", ""], ["sent", "V", "verb", "", ""], ["his", "M", "possessive determiner", "", ""], ["friend", "O", "noun (indirect object)", "", ""], ["a", "M", "article", "", ""], ["letter.", "O", "noun (direct object)", "", ""]], "audio": "assets/sent-en12.mp3", "text": "He sent his friend a letter."}, {"id": "en13", "pattern": "Declarative · SVOO", "clue": "📚", "meaning": "The teacher taught us English.", "note": "", "tokens": [["The", "M", "article", "", ""], ["teacher", "S", "noun", "", ""], ["taught", "V", "verb", "", ""], ["us", "O", "pronoun (indirect object)", "", ""], ["English.", "O", "proper noun (direct object)", "", ""]], "audio": "assets/sent-en13.mp3", "text": "The teacher taught us English."}, {"id": "en14", "pattern": "Declarative · SVOC", "clue": "🚪", "meaning": "They painted the door red.", "note": "Object + complement: red describes the door.", "tokens": [["They", "S", "pronoun", "", ""], ["painted", "V", "verb", "", ""], ["the", "M", "article", "", ""], ["door", "O", "noun", "", ""], ["red.", "M", "adjective (object complement)", "", ""]], "audio": "assets/sent-en14.mp3", "text": "They painted the door red."}, {"id": "en15", "pattern": "Declarative · SVOC", "clue": "👑", "meaning": "We call him King.", "note": "", "tokens": [["We", "S", "pronoun", "", ""], ["call", "V", "verb", "", ""], ["him", "O", "pronoun", "", ""], ["King.", "O", "noun (object complement)", "", ""]], "audio": "assets/sent-en15.mp3", "text": "We call him King."}, {"id": "en16", "pattern": "Interrogative · yes/no", "clue": "☕", "meaning": "Do you like tea?", "note": "Yes/no questions start with an auxiliary (Do) before the subject.", "tokens": [["Do", "V", "auxiliary verb", "", ""], ["you", "S", "pronoun", "", ""], ["like", "V", "verb", "", ""], ["tea?", "O", "noun", "", ""]], "audio": "assets/sent-en16.mp3", "text": "Do you like tea?"}, {"id": "en17", "pattern": "Interrogative · yes/no", "clue": "🏠", "meaning": "Is she at home?", "note": "With be, the verb itself moves before the subject.", "tokens": [["Is", "V", "linking verb", "", ""], ["she", "S", "pronoun", "", ""], ["at", "L", "preposition", "", ""], ["home?", "O", "noun", "", ""]], "audio": "assets/sent-en17.mp3", "text": "Is she at home?"}, {"id": "en18", "pattern": "Interrogative · yes/no", "clue": "🏊", "meaning": "Can you swim?", "note": "Modal verbs (can) also come before the subject in questions.", "tokens": [["Can", "V", "modal verb", "", ""], ["you", "S", "pronoun", "", ""], ["swim?", "V", "verb", "", ""]], "audio": "assets/sent-en18.mp3", "text": "Can you swim?"}, {"id": "en19", "pattern": "Interrogative · wh-", "clue": "📍", "meaning": "Where do you live?", "note": "Wh- word first, then auxiliary, then subject.", "tokens": [["Where", "M", "question word (adverb)", "", ""], ["do", "V", "auxiliary verb", "", ""], ["you", "S", "pronoun", "", ""], ["live?", "V", "verb", "", ""]], "audio": "assets/sent-en19.mp3", "text": "Where do you live?"}, {"id": "en20", "pattern": "Interrogative · wh-", "clue": "🍽️", "meaning": "What are you eating?", "note": "", "tokens": [["What", "O", "question word (pronoun)", "", ""], ["are", "V", "auxiliary verb", "", ""], ["you", "S", "pronoun", "", ""], ["eating?", "V", "verb", "", ""]], "audio": "assets/sent-en20.mp3", "text": "What are you eating?"}, {"id": "en21", "pattern": "Interrogative · wh-", "clue": "🚪", "meaning": "Who knocked at the door?", "note": "When who is the subject, no auxiliary is needed.", "tokens": [["Who", "S", "question word (pronoun)", "", ""], ["knocked", "V", "verb", "", ""], ["at", "L", "preposition", "", ""], ["the", "M", "article", "", ""], ["door?", "O", "noun", "", ""]], "audio": "assets/sent-en21.mp3", "text": "Who knocked at the door?"}, {"id": "en22", "pattern": "Interrogative · wh-", "clue": "⏰", "meaning": "Why are you late?", "note": "", "tokens": [["Why", "M", "question word (adverb)", "", ""], ["are", "V", "linking verb", "", ""], ["you", "S", "pronoun", "", ""], ["late?", "M", "adjective", "", ""]], "audio": "assets/sent-en22.mp3", "text": "Why are you late?"}, {"id": "en23", "pattern": "Imperative", "clue": "🪑", "meaning": "Sit down, please.", "note": "Imperatives have no written subject — you is understood.", "tokens": [["Sit", "V", "verb (imperative)", "", ""], ["down,", "M", "adverb", "", ""], ["please.", "M", "adverb (politeness)", "", ""]], "audio": "assets/sent-en23.mp3", "text": "Sit down, please."}, {"id": "en24", "pattern": "Imperative", "clue": "🚪", "meaning": "Open the door.", "note": "", "tokens": [["Open", "V", "verb (imperative)", "", ""], ["the", "M", "article", "", ""], ["door.", "O", "noun", "", ""]], "audio": "assets/sent-en24.mp3", "text": "Open the door."}, {"id": "en25", "pattern": "Imperative · negative", "clue": "🚫", "meaning": "Do not touch the fire.", "note": "Negative imperatives begin with Do not / Don't.", "tokens": [["Do", "V", "auxiliary verb", "", ""], ["not", "M", "adverb (negation)", "", ""], ["touch", "V", "verb (imperative)", "", ""], ["the", "M", "article", "", ""], ["fire.", "O", "noun", "", ""]], "audio": "assets/sent-en25.mp3", "text": "Do not touch the fire."}, {"id": "en26", "pattern": "Negative", "clue": "☕", "meaning": "I do not drink coffee.", "note": "Negatives use do/does + not before the main verb.", "tokens": [["I", "S", "pronoun", "", ""], ["do", "V", "auxiliary verb", "", ""], ["not", "M", "adverb (negation)", "", ""], ["drink", "V", "verb", "", ""], ["coffee.", "O", "noun", "", ""]], "audio": "assets/sent-en26.mp3", "text": "I do not drink coffee."}, {"id": "en27", "pattern": "Negative", "clue": "🏫", "meaning": "She does not go to school on Sunday.", "note": "", "tokens": [["She", "S", "pronoun", "", ""], ["does", "V", "auxiliary verb", "", ""], ["not", "M", "adverb (negation)", "", ""], ["go", "V", "verb", "", ""], ["to", "L", "preposition", "", ""], ["school", "O", "noun", "", ""], ["on", "L", "preposition", "", ""], ["Sunday.", "O", "proper noun", "", ""]], "audio": "assets/sent-en27.mp3", "text": "She does not go to school on Sunday."}, {"id": "en28", "pattern": "Negative", "clue": "😴", "meaning": "He is not tired.", "note": "With be, not simply follows the verb.", "tokens": [["He", "S", "pronoun", "", ""], ["is", "V", "linking verb", "", ""], ["not", "M", "adverb (negation)", "", ""], ["tired.", "M", "adjective", "", ""]], "audio": "assets/sent-en28.mp3", "text": "He is not tired."}, {"id": "en29", "pattern": "Exclamatory", "clue": "🌸", "meaning": "What a beautiful flower!", "note": "Exclamations often begin What a …! or How …!", "tokens": [["What", "M", "exclamatory determiner", "", ""], ["a", "M", "article", "", ""], ["beautiful", "M", "adjective", "", ""], ["flower!", "S", "noun", "", ""]], "audio": "assets/sent-en29.mp3", "text": "What a beautiful flower!"}, {"id": "en30", "pattern": "Exclamatory", "clue": "🏃", "meaning": "How fast he runs!", "note": "", "tokens": [["How", "M", "exclamatory adverb", "", ""], ["fast", "M", "adverb", "", ""], ["he", "S", "pronoun", "", ""], ["runs!", "V", "verb", "", ""]], "audio": "assets/sent-en30.mp3", "text": "How fast he runs!"}, {"id": "en31", "pattern": "Compound · and", "clue": "☕", "meaning": "I drink tea and she drinks coffee.", "note": "A linker (and, orange) joins two complete sentences.", "tokens": [["I", "S", "pronoun", "", ""], ["drink", "V", "verb", "", ""], ["tea", "O", "noun", "", ""], ["and", "L", "conjunction", "", ""], ["she", "S", "pronoun", "", ""], ["drinks", "V", "verb", "", ""], ["coffee.", "O", "noun", "", ""]], "audio": "assets/sent-en31.mp3", "text": "I drink tea and she drinks coffee."}, {"id": "en32", "pattern": "Compound · but", "clue": "🌧️", "meaning": "It rained, but we played outside.", "note": "But joins two ideas that contrast.", "tokens": [["It", "S", "pronoun", "", ""], ["rained,", "V", "verb", "", ""], ["but", "L", "conjunction", "", ""], ["we", "S", "pronoun", "", ""], ["played", "V", "verb", "", ""], ["outside.", "M", "adverb", "", ""]], "audio": "assets/sent-en32.mp3", "text": "It rained, but we played outside."}, {"id": "en33", "pattern": "Compound · or", "clue": "🍵", "meaning": "Do you want tea or coffee?", "note": "Or offers a choice.", "tokens": [["Do", "V", "auxiliary verb", "", ""], ["you", "S", "pronoun", "", ""], ["want", "V", "verb", "", ""], ["tea", "O", "noun", "", ""], ["or", "L", "conjunction", "", ""], ["coffee?", "O", "noun", "", ""]], "audio": "assets/sent-en33.mp3", "text": "Do you want tea or coffee?"}, {"id": "en34", "pattern": "Compound · so", "clue": "😴", "meaning": "He was tired, so he slept early.", "note": "So shows a result.", "tokens": [["He", "S", "pronoun", "", ""], ["was", "V", "linking verb", "", ""], ["tired,", "M", "adjective", "", ""], ["so", "L", "conjunction", "", ""], ["he", "S", "pronoun", "", ""], ["slept", "V", "verb", "", ""], ["early.", "M", "adverb", "", ""]], "audio": "assets/sent-en34.mp3", "text": "He was tired, so he slept early."}, {"id": "en35", "pattern": "Complex · because", "clue": "🏠", "meaning": "I stayed home because it rained.", "note": "Because joins a reason clause to the main clause.", "tokens": [["I", "S", "pronoun", "", ""], ["stayed", "V", "verb", "", ""], ["home", "M", "adverb", "", ""], ["because", "L", "conjunction", "", ""], ["it", "S", "pronoun", "", ""], ["rained.", "V", "verb", "", ""]], "audio": "assets/sent-en35.mp3", "text": "I stayed home because it rained."}, {"id": "en36", "pattern": "Complex · when", "clue": "🌅", "meaning": "When the sun rises, birds sing.", "note": "A when-clause can come first, before the main clause.", "tokens": [["When", "L", "conjunction", "", ""], ["the", "M", "article", "", ""], ["sun", "S", "noun", "", ""], ["rises,", "V", "verb", "", ""], ["birds", "S", "noun", "", ""], ["sing.", "V", "verb", "", ""]], "audio": "assets/sent-en36.mp3", "text": "When the sun rises, birds sing."}, {"id": "en37", "pattern": "Complex · although", "clue": "🌧️", "meaning": "Although it was cold, we went out.", "note": "Although introduces a surprising contrast.", "tokens": [["Although", "L", "conjunction", "", ""], ["it", "S", "pronoun", "", ""], ["was", "V", "linking verb", "", ""], ["cold,", "M", "adjective", "", ""], ["we", "S", "pronoun", "", ""], ["went", "V", "verb", "", ""], ["out.", "M", "adverb", "", ""]], "audio": "assets/sent-en37.mp3", "text": "Although it was cold, we went out."}, {"id": "en38", "pattern": "Complex · relative clause", "clue": "📖", "meaning": "The book that I bought is new.", "note": "A relative clause (that I bought) describes the book.", "tokens": [["The", "M", "article", "", ""], ["book", "S", "noun", "", ""], ["that", "L", "relative pronoun", "", ""], ["I", "S", "pronoun", "", ""], ["bought", "V", "verb", "", ""], ["is", "V", "linking verb", "", ""], ["new.", "M", "adjective", "", ""]], "audio": "assets/sent-en38.mp3", "text": "The book that I bought is new."}, {"id": "en39", "pattern": "Passive", "clue": "🏠", "meaning": "The house was built in 1990.", "note": "Passive: be + past participle; the doer can be left out.", "tokens": [["The", "M", "article", "", ""], ["house", "S", "noun", "", ""], ["was", "V", "auxiliary verb", "", ""], ["built", "V", "verb (past participle)", "", ""], ["in", "L", "preposition", "", ""], ["1990.", "O", "noun (year)", "", ""]], "audio": "assets/sent-en39.mp3", "text": "The house was built in 1990."}, {"id": "en40", "pattern": "Passive", "clue": "🪟", "meaning": "The window was broken by the wind.", "note": "By + doer can be added at the end.", "tokens": [["The", "M", "article", "", ""], ["window", "S", "noun", "", ""], ["was", "V", "auxiliary verb", "", ""], ["broken", "V", "verb (past participle)", "", ""], ["by", "L", "preposition", "", ""], ["the", "M", "article", "", ""], ["wind.", "O", "noun (doer)", "", ""]], "audio": "assets/sent-en40.mp3", "text": "The window was broken by the wind."}, {"id": "en41", "pattern": "Passive", "clue": "🌍", "meaning": "English is spoken here.", "note": "", "tokens": [["English", "S", "proper noun", "", ""], ["is", "V", "auxiliary verb", "", ""], ["spoken", "V", "verb (past participle)", "", ""], ["here.", "M", "adverb", "", ""]], "audio": "assets/sent-en41.mp3", "text": "English is spoken here."}, {"id": "en42", "pattern": "Existential · there is/are", "clue": "📚", "meaning": "There is a book on the table.", "note": "There is/are says that something exists or is present.", "tokens": [["There", "S", "existential pronoun", "", ""], ["is", "V", "linking verb", "", ""], ["a", "M", "article", "", ""], ["book", "O", "noun", "", ""], ["on", "L", "preposition", "", ""], ["the", "M", "article", "", ""], ["table.", "O", "noun", "", ""]], "audio": "assets/sent-en42.mp3", "text": "There is a book on the table."}, {"id": "en43", "pattern": "Existential · there is/are", "clue": "🌳", "meaning": "There are many trees in the park.", "note": "", "tokens": [["There", "S", "existential pronoun", "", ""], ["are", "V", "linking verb", "", ""], ["many", "M", "determiner", "", ""], ["trees", "O", "noun", "", ""], ["in", "L", "preposition", "", ""], ["the", "M", "article", "", ""], ["park.", "O", "noun", "", ""]], "audio": "assets/sent-en43.mp3", "text": "There are many trees in the park."}, {"id": "en44", "pattern": "Conditional · if", "clue": "🌧️", "meaning": "If it rains, we will stay home.", "note": "If-clause (condition) + will-clause (result).", "tokens": [["If", "L", "conjunction", "", ""], ["it", "S", "pronoun", "", ""], ["rains,", "V", "verb", "", ""], ["we", "S", "pronoun", "", ""], ["will", "V", "modal verb", "", ""], ["stay", "V", "verb", "", ""], ["home.", "M", "adverb", "", ""]], "audio": "assets/sent-en44.mp3", "text": "If it rains, we will stay home."}, {"id": "en45", "pattern": "Conditional · if (unreal)", "clue": "🕊️", "meaning": "If I were a bird, I would fly.", "note": "Unreal condition: were + would.", "tokens": [["If", "L", "conjunction", "", ""], ["I", "S", "pronoun", "", ""], ["were", "V", "linking verb", "", ""], ["a", "M", "article", "", ""], ["bird,", "O", "noun", "", ""], ["I", "S", "pronoun", "", ""], ["would", "V", "modal verb", "", ""], ["fly.", "V", "verb", "", ""]], "audio": "assets/sent-en45.mp3", "text": "If I were a bird, I would fly."}, {"id": "en46", "pattern": "Declarative · present continuous", "clue": "📖", "meaning": "She is reading now.", "note": "Be + verb-ing shows an action happening now.", "tokens": [["She", "S", "pronoun", "", ""], ["is", "V", "auxiliary verb", "", ""], ["reading", "V", "verb (-ing form)", "", ""], ["now.", "M", "adverb", "", ""]], "audio": "assets/sent-en46.mp3", "text": "She is reading now."}, {"id": "en47", "pattern": "Declarative · future", "clue": "✈️", "meaning": "We will travel tomorrow.", "note": "Will + verb for the future.", "tokens": [["We", "S", "pronoun", "", ""], ["will", "V", "modal verb", "", ""], ["travel", "V", "verb", "", ""], ["tomorrow.", "M", "adverb", "", ""]], "audio": "assets/sent-en47.mp3", "text": "We will travel tomorrow."}, {"id": "en48", "pattern": "Declarative · modal", "clue": "🏊", "meaning": "You should rest today.", "note": "Should gives advice.", "tokens": [["You", "S", "pronoun", "", ""], ["should", "V", "modal verb", "", ""], ["rest", "V", "verb", "", ""], ["today.", "M", "adverb", "", ""]], "audio": "assets/sent-en48.mp3", "text": "You should rest today."}]}, {"code": "es", "name": "Español", "dir": "ltr", "font": "f-lat", "joiner": " ", "sentences": [{"id": "es01", "pattern": "Declarative · SVO", "clue": "🐱", "meaning": "The cat drinks milk.", "note": "Same SVO order as English.", "tokens": [["El", "M", "article", "", "the"], ["gato", "S", "noun", "", "cat"], ["bebe", "V", "verb", "", "drinks"], ["leche.", "O", "noun", "", "milk"]], "audio": "assets/sent-es01.mp3", "text": "El gato bebe leche."}, {"id": "es02", "pattern": "Peculiar · pro-drop (subject omitted)", "clue": "📖", "meaning": "I read a book.", "note": "Spanish usually drops the subject pronoun — the verb ending (leo = I read) already says who.", "tokens": [["Leo", "V", "verb", "", "I read"], ["un", "M", "article", "", "a"], ["libro.", "O", "noun", "", "book"]], "audio": "assets/sent-es02.mp3", "text": "Leo un libro."}, {"id": "es03", "pattern": "Peculiar · pro-drop", "clue": "🏃", "meaning": "We run fast.", "note": "Corremos can only mean 'we run', so nosotros is not needed.", "tokens": [["Corremos", "V", "verb", "", "we run"], ["rápido.", "M", "adverb", "", "fast"]], "audio": "assets/sent-es03.mp3", "text": "Corremos rápido."}, {"id": "es04", "pattern": "Peculiar · gustar-type", "clue": "☕", "meaning": "I like tea. (Tea is pleasing to me.)", "note": "With gustar, the thing liked is the subject and the person is an indirect object: me = to me.", "tokens": [["Me", "O", "pronoun (indirect object)", "", "to me"], ["gusta", "V", "verb", "", "is pleasing"], ["el", "M", "article", "", "the"], ["té.", "S", "noun", "", "tea"]], "audio": "assets/sent-es04.mp3", "text": "Me gusta el té."}, {"id": "es05", "pattern": "Peculiar · gustar-type", "clue": "📚", "meaning": "She likes books.", "note": "Gustan is plural because libros (the subject) is plural.", "tokens": [["Le", "O", "pronoun (indirect object)", "", "to her"], ["gustan", "V", "verb", "", "are pleasing"], ["los", "M", "article", "", "the"], ["libros.", "S", "noun", "", "books"]], "audio": "assets/sent-es05.mp3", "text": "Le gustan los libros."}, {"id": "es06", "pattern": "Peculiar · reflexive verb", "clue": "🌅", "meaning": "I get up early.", "note": "Reflexive verbs carry a pronoun (me) that matches the subject.", "tokens": [["Me", "O", "reflexive pronoun", "", "myself"], ["levanto", "V", "verb", "", "I get up"], ["temprano.", "M", "adverb", "", "early"]], "audio": "assets/sent-es06.mp3", "text": "Me levanto temprano."}, {"id": "es07", "pattern": "Peculiar · reflexive verb", "clue": "🪥", "meaning": "She washes her hands. (She washes herself the hands.)", "note": "", "tokens": [["Se", "O", "reflexive pronoun", "", "herself"], ["lava", "V", "verb", "", "washes"], ["las", "M", "article", "", "the"], ["manos.", "O", "noun", "", "hands"]], "audio": "assets/sent-es07.mp3", "text": "Se lava las manos."}, {"id": "es08", "pattern": "Peculiar · ser (identity)", "clue": "👩‍🏫", "meaning": "My mother is a teacher.", "note": "Ser is for identity and what something is.", "tokens": [["Mi", "M", "possessive determiner", "", "my"], ["madre", "S", "noun", "", "mother"], ["es", "V", "verb (ser)", "", "is"], ["profesora.", "O", "noun (complement)", "", "teacher"]], "audio": "assets/sent-es08.mp3", "text": "Mi madre es profesora."}, {"id": "es09", "pattern": "Peculiar · estar (state/place)", "clue": "😊", "meaning": "She is happy today.", "note": "Estar is for states and places — how/where, not what.", "tokens": [["Ella", "S", "pronoun", "", "she"], ["está", "V", "verb (estar)", "", "is"], ["contenta", "M", "adjective", "", "happy"], ["hoy.", "M", "adverb", "", "today"]], "audio": "assets/sent-es09.mp3", "text": "Ella está contenta hoy."}, {"id": "es10", "pattern": "Peculiar · estar (place)", "clue": "🏠", "meaning": "The book is on the table.", "note": "", "tokens": [["El", "M", "article", "", "the"], ["libro", "S", "noun", "", "book"], ["está", "V", "verb (estar)", "", "is"], ["en", "L", "preposition", "", "on"], ["la", "M", "article", "", "the"], ["mesa.", "O", "noun", "", "table"]], "audio": "assets/sent-es10.mp3", "text": "El libro está en la mesa."}, {"id": "es11", "pattern": "Interrogative · ¿? yes/no", "clue": "☕", "meaning": "Do you want tea?", "note": "Spanish questions open with ¿ and the subject can follow the verb.", "tokens": [["¿Quieres", "V", "verb", "", "do you want"], ["té?", "O", "noun", "", "tea"]], "audio": "assets/sent-es11.mp3", "text": "¿Quieres té?"}, {"id": "es12", "pattern": "Interrogative · wh-", "clue": "📍", "meaning": "Where do you live?", "note": "No auxiliary like English do — just the wh- word and the verb.", "tokens": [["¿Dónde", "M", "question word (adverb)", "", "where"], ["vives?", "V", "verb", "", "do you live"]], "audio": "assets/sent-es12.mp3", "text": "¿Dónde vives?"}, {"id": "es13", "pattern": "Imperative", "clue": "🚪", "meaning": "Open the door, please.", "note": "", "tokens": [["Abre", "V", "verb (imperative)", "", "open"], ["la", "M", "article", "", "the"], ["puerta,", "O", "noun", "", "door"], ["por", "L", "preposition", "", "for"], ["favor.", "O", "noun", "", "favour (please)"]], "audio": "assets/sent-es13.mp3", "text": "Abre la puerta, por favor."}, {"id": "es14", "pattern": "Negative", "clue": "☕", "meaning": "I do not drink coffee.", "note": "No goes straight before the verb — no auxiliary needed.", "tokens": [["No", "M", "adverb (negation)", "", "not"], ["bebo", "V", "verb", "", "I drink"], ["café.", "O", "noun", "", "coffee"]], "audio": "assets/sent-es14.mp3", "text": "No bebo café."}, {"id": "es15", "pattern": "Compound · y / pero", "clue": "🌧️", "meaning": "It rained, but we played outside.", "note": "", "tokens": [["Llovió,", "V", "verb", "", "it rained"], ["pero", "L", "conjunction", "", "but"], ["jugamos", "V", "verb", "", "we played"], ["fuera.", "M", "adverb", "", "outside"]], "audio": "assets/sent-es15.mp3", "text": "Llovió, pero jugamos fuera."}, {"id": "es16", "pattern": "Complex · porque", "clue": "🏠", "meaning": "I stayed home because it rained.", "note": "", "tokens": [["Me", "O", "reflexive pronoun", "", "myself"], ["quedé", "V", "verb", "", "I stayed"], ["en", "L", "preposition", "", "at"], ["casa", "O", "noun", "", "home"], ["porque", "L", "conjunction", "", "because"], ["llovió.", "V", "verb", "", "it rained"]], "audio": "assets/sent-es16.mp3", "text": "Me quedé en casa porque llovió."}, {"id": "es17", "pattern": "Peculiar · se-passive", "clue": "🌍", "meaning": "Spanish is spoken here.", "note": "Se + verb is the everyday Spanish passive: 'Spanish speaks itself here'.", "tokens": [["Aquí", "M", "adverb", "", "here"], ["se", "L", "particle (passive se)", "", "one / people"], ["habla", "V", "verb", "", "speaks"], ["español.", "O", "noun", "", "Spanish"]], "audio": "assets/sent-es17.mp3", "text": "Aquí se habla español."}, {"id": "es18", "pattern": "Existential · hay", "clue": "📚", "meaning": "There is a book on the table.", "note": "Hay covers both there is and there are.", "tokens": [["Hay", "V", "verb (existential)", "", "there is"], ["un", "M", "article", "", "a"], ["libro", "O", "noun", "", "book"], ["en", "L", "preposition", "", "on"], ["la", "M", "article", "", "the"], ["mesa.", "O", "noun", "", "table"]], "audio": "assets/sent-es18.mp3", "text": "Hay un libro en la mesa."}, {"id": "es19", "pattern": "Conditional · si", "clue": "🌧️", "meaning": "If it rains, we will stay home.", "note": "", "tokens": [["Si", "L", "conjunction", "", "if"], ["llueve,", "V", "verb", "", "it rains"], ["nos", "O", "reflexive pronoun", "", "ourselves"], ["quedaremos", "V", "verb", "", "we will stay"], ["en", "L", "preposition", "", "at"], ["casa.", "O", "noun", "", "home"]], "audio": "assets/sent-es19.mp3", "text": "Si llueve, nos quedaremos en casa."}, {"id": "es20", "pattern": "Peculiar · clitic pronoun", "clue": "👀", "meaning": "I see him every day.", "note": "Object pronouns (lo = him/it) cling to the front of the verb.", "tokens": [["Lo", "O", "pronoun (clitic object)", "", "him"], ["veo", "V", "verb", "", "I see"], ["cada", "M", "determiner", "", "every"], ["día.", "M", "noun (time)", "", "day"]], "audio": "assets/sent-es20.mp3", "text": "Lo veo cada día."}, {"id": "es21", "pattern": "Peculiar · clitic pronouns (two)", "clue": "🎁", "meaning": "She gave it to me.", "note": "Two clitics stack before the verb: me (to me) + lo (it).", "tokens": [["Me", "O", "pronoun (indirect clitic)", "", "to me"], ["lo", "O", "pronoun (direct clitic)", "", "it"], ["dio.", "V", "verb", "", "she gave"]], "audio": "assets/sent-es21.mp3", "text": "Me lo dio."}, {"id": "es22", "pattern": "Exclamatory · ¡!", "clue": "🌸", "meaning": "What a beautiful flower!", "note": "Exclamations open with ¡.", "tokens": [["¡Qué", "M", "exclamatory word", "", "what"], ["flor", "S", "noun", "", "flower"], ["tan", "M", "adverb", "", "so"], ["bonita!", "M", "adjective", "", "beautiful"]], "audio": "assets/sent-es22.mp3", "text": "¡Qué flor tan bonita!"}, {"id": "es23", "pattern": "Future · ir a + infinitive", "clue": "✈️", "meaning": "We are going to travel tomorrow.", "note": "Ir a + infinitive is the everyday future.", "tokens": [["Vamos", "V", "verb (ir)", "", "we go"], ["a", "L", "preposition", "", "to"], ["viajar", "V", "verb (infinitive)", "", "travel"], ["mañana.", "M", "adverb", "", "tomorrow"]], "audio": "assets/sent-es23.mp3", "text": "Vamos a viajar mañana."}, {"id": "es24", "pattern": "Present continuous · estar + gerund", "clue": "📖", "meaning": "She is reading now.", "note": "", "tokens": [["Ella", "S", "pronoun", "", "she"], ["está", "V", "auxiliary verb (estar)", "", "is"], ["leyendo", "V", "verb (gerund)", "", "reading"], ["ahora.", "M", "adverb", "", "now"]], "audio": "assets/sent-es24.mp3", "text": "Ella está leyendo ahora."}, {"id": "es25", "pattern": "Declarative · SVOO (a + person)", "clue": "✉️", "meaning": "He sent a letter to his friend.", "note": "People receiving something are marked with a (personal a).", "tokens": [["Envió", "V", "verb", "", "he sent"], ["una", "M", "article", "", "a"], ["carta", "O", "noun (direct object)", "", "letter"], ["a", "L", "preposition (personal a)", "", "to"], ["su", "M", "possessive determiner", "", "his"], ["amigo.", "O", "noun (indirect object)", "", "friend"]], "audio": "assets/sent-es25.mp3", "text": "Envió una carta a su amigo."}]}, {"code": "ur", "name": "اردو", "dir": "rtl", "font": "f-urdu", "joiner": " ", "sentences": [{"id": "ur01", "pattern": "Declarative · SOV", "clue": "🐱", "meaning": "The cat drinks milk.", "note": "Urdu order is Subject + Object + Verb — the verb comes last.", "tokens": [["بِلّی", "S", "noun", "billī", "cat"], ["دُودھ", "O", "noun", "dūdh", "milk"], ["پِیتی", "V", "verb (participle)", "pītī", "drinks (f.)"], ["ہے۔", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-ur01.mp3", "text": "بِلّی دُودھ پِیتی ہے۔"}, {"id": "ur02", "pattern": "Declarative · SOV", "clue": "📖", "meaning": "She reads a book.", "note": "", "tokens": [["وہ", "S", "pronoun", "woh", "she/he"], ["کِتاب", "O", "noun", "kitāb", "book"], ["پَڑھتی", "V", "verb (participle)", "paṛhtī", "reads (f.)"], ["ہے۔", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-ur02.mp3", "text": "وہ کِتاب پَڑھتی ہے۔"}, {"id": "ur03", "pattern": "Declarative · SV", "clue": "🐦", "meaning": "The bird sings.", "note": "", "tokens": [["پَرِندہ", "S", "noun", "parinda", "bird"], ["گاتا", "V", "verb (participle)", "gātā", "sings (m.)"], ["ہے۔", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-ur03.mp3", "text": "پَرِندہ گاتا ہے۔"}, {"id": "ur04", "pattern": "Declarative · SVC", "clue": "😊", "meaning": "She is happy.", "note": "The copula ہے (hai) comes at the very end.", "tokens": [["وہ", "S", "pronoun", "woh", "she"], ["خُوش", "M", "adjective", "khush", "happy"], ["ہے۔", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-ur04.mp3", "text": "وہ خُوش ہے۔"}, {"id": "ur05", "pattern": "Declarative · SVC", "clue": "👩‍🏫", "meaning": "My mother is a teacher.", "note": "", "tokens": [["میری", "M", "possessive pronoun", "merī", "my"], ["ماں", "S", "noun", "māṅ", "mother"], ["اُستانی", "O", "noun (complement)", "ustānī", "teacher (f.)"], ["ہیں۔", "V", "linking verb (honorific)", "haiṅ", "is (respectful)"]], "audio": "assets/sent-ur05.mp3", "text": "میری ماں اُستانی ہیں۔"}, {"id": "ur06", "pattern": "Peculiar · postposition", "clue": "📚", "meaning": "The book is on the table.", "note": "Urdu uses postpositions AFTER the noun: میز پر = table-on, where English says on the table.", "tokens": [["کِتاب", "S", "noun", "kitāb", "book"], ["میز", "O", "noun (oblique)", "mez", "table"], ["پر", "L", "postposition", "par", "on"], ["ہے۔", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-ur06.mp3", "text": "کِتاب میز پر ہے۔"}, {"id": "ur07", "pattern": "Peculiar · postposition", "clue": "🏫", "meaning": "I go to school.", "note": "کو (ko) marks the goal: اسکول کو, literally school-to.", "tokens": [["میں", "S", "pronoun", "maiṅ", "I"], ["اِسکُول", "O", "noun", "iskūl", "school"], ["کو", "L", "postposition", "ko", "to"], ["جاتا", "V", "verb (participle)", "jātā", "go (m.)"], ["ہُوں۔", "V", "auxiliary verb", "hūṅ", "am"]], "audio": "assets/sent-ur07.mp3", "text": "میں اِسکُول کو جاتا ہُوں۔"}, {"id": "ur08", "pattern": "Peculiar · ergative نے", "clue": "🍞", "meaning": "I ate bread.", "note": "In a completed transitive action the doer takes نے (ne) and the verb agrees with the object.", "tokens": [["میں", "S", "pronoun", "maiṅ", "I"], ["نے", "L", "postposition (ergative)", "ne", "(doer marker)"], ["روٹی", "O", "noun", "roṭī", "bread"], ["کھائی۔", "V", "verb (perfective)", "khāī", "ate (f., agrees with bread)"]], "audio": "assets/sent-ur08.mp3", "text": "میں نے روٹی کھائی۔"}, {"id": "ur09", "pattern": "Peculiar · ergative نے", "clue": "📖", "meaning": "She read the book.", "note": "پڑھی is feminine because کتاب is feminine — not because the reader is.", "tokens": [["اُس", "S", "pronoun (oblique)", "us", "she/he"], ["نے", "L", "postposition (ergative)", "ne", "(doer marker)"], ["کِتاب", "O", "noun", "kitāb", "book"], ["پَڑھی۔", "V", "verb (perfective)", "paṛhī", "read (f.)"]], "audio": "assets/sent-ur09.mp3", "text": "اُس نے کِتاب پَڑھی۔"}, {"id": "ur10", "pattern": "Peculiar · compound verb", "clue": "🍽️", "meaning": "He ate up the food. (He ate and finished.)", "note": "کھا لیا: the main verb + لیا (took) adds 'completely, for oneself'.", "tokens": [["اُس", "S", "pronoun (oblique)", "us", "he"], ["نے", "L", "postposition (ergative)", "ne", "(doer marker)"], ["کھانا", "O", "noun", "khānā", "food"], ["کھا", "V", "verb (stem)", "khā", "eat"], ["لِیا۔", "V", "verb (compound)", "liyā", "took (completely)"]], "audio": "assets/sent-ur10.mp3", "text": "اُس نے کھانا کھا لِیا۔"}, {"id": "ur11", "pattern": "Peculiar · compound verb", "clue": "🚪", "meaning": "Please open the door. (Give it an opening.)", "note": "کھول دیجیے: دیجیے adds 'for someone else' and politeness.", "tokens": [["دَروازہ", "O", "noun", "darwāza", "door"], ["کھول", "V", "verb (stem)", "khol", "open"], ["دِیجیے۔", "V", "verb (compound, honorific imperative)", "dījiye", "please give (the opening)"]], "audio": "assets/sent-ur11.mp3", "text": "دَروازہ کھول دِیجیے۔"}, {"id": "ur12", "pattern": "Peculiar · honorific آپ", "clue": "👋", "meaning": "How are you? (respectful)", "note": "آپ is the respectful 'you'; the verb takes the plural/respectful form ہیں.", "tokens": [["آپ", "S", "pronoun (honorific)", "āp", "you (respectful)"], ["کَیسے", "M", "question word (adverb)", "kaise", "how"], ["ہیں؟", "V", "linking verb (honorific)", "haiṅ", "are"]], "audio": "assets/sent-ur12.mp3", "text": "آپ کَیسے ہیں؟"}, {"id": "ur13", "pattern": "Interrogative · کیا yes/no", "clue": "☕", "meaning": "Do you drink tea?", "note": "کیا at the start turns a statement into a yes/no question; word order does not change.", "tokens": [["کیا", "L", "question particle", "kyā", "(question marker)"], ["آپ", "S", "pronoun (honorific)", "āp", "you"], ["چائے", "O", "noun", "cāe", "tea"], ["پِیتے", "V", "verb (participle)", "pīte", "drink"], ["ہیں؟", "V", "auxiliary verb", "haiṅ", "do (auxiliary)"]], "audio": "assets/sent-ur13.mp3", "text": "کیا آپ چائے پِیتے ہیں؟"}, {"id": "ur14", "pattern": "Interrogative · wh-", "clue": "📍", "meaning": "Where do you live?", "note": "The wh- word stays in place — no inversion like English.", "tokens": [["آپ", "S", "pronoun (honorific)", "āp", "you"], ["کہاں", "M", "question word (adverb)", "kahāṅ", "where"], ["رَہتے", "V", "verb (participle)", "rahte", "live"], ["ہیں؟", "V", "auxiliary verb", "haiṅ", "do (auxiliary)"]], "audio": "assets/sent-ur14.mp3", "text": "آپ کہاں رَہتے ہیں؟"}, {"id": "ur15", "pattern": "Imperative · honorific", "clue": "🪑", "meaning": "Please sit down.", "note": "بیٹھیے is the respectful imperative for آپ.", "tokens": [["بَیٹھیے۔", "V", "verb (honorific imperative)", "baiṭhiye", "please sit"]], "audio": "assets/sent-ur15.mp3", "text": "بَیٹھیے۔"}, {"id": "ur16", "pattern": "Negative", "clue": "☕", "meaning": "I do not drink coffee.", "note": "نہیں (nahīṅ) stands before the verb and the auxiliary ہے drops away.", "tokens": [["میں", "S", "pronoun", "maiṅ", "I"], ["کافِی", "O", "noun", "kāfī", "coffee"], ["نہیں", "M", "adverb (negation)", "nahīṅ", "not"], ["پِیتا۔", "V", "verb (participle)", "pītā", "drink (m.)"]], "audio": "assets/sent-ur16.mp3", "text": "میں کافِی نہیں پِیتا۔"}, {"id": "ur17", "pattern": "Compound · اور / لیکن", "clue": "🌧️", "meaning": "It rained, but we played outside.", "note": "", "tokens": [["بارِش", "S", "noun", "bārish", "rain"], ["ہُوئی،", "V", "verb (perfective)", "huī", "happened"], ["لیکن", "L", "conjunction", "lekin", "but"], ["ہم", "S", "pronoun", "ham", "we"], ["باہر", "M", "adverb", "bāhar", "outside"], ["کھیلے۔", "V", "verb (perfective)", "khele", "played"]], "audio": "assets/sent-ur17.mp3", "text": "بارِش ہُوئی، لیکن ہم باہر کھیلے۔"}, {"id": "ur18", "pattern": "Complex · کیونکہ", "clue": "🏠", "meaning": "I stayed home because it rained.", "note": "", "tokens": [["میں", "S", "pronoun", "maiṅ", "I"], ["گھر", "O", "noun", "ghar", "home"], ["رَہا", "V", "verb (perfective)", "rahā", "stayed"], ["کیونکہ", "L", "conjunction", "kyūṅki", "because"], ["بارِش", "S", "noun", "bārish", "rain"], ["ہُوئی۔", "V", "verb (perfective)", "huī", "happened"]], "audio": "assets/sent-ur18.mp3", "text": "میں گھر رَہا کیونکہ بارِش ہُوئی۔"}, {"id": "ur19", "pattern": "Passive", "clue": "🌍", "meaning": "Urdu is spoken here.", "note": "Passive: perfective participle + جانا (to go) — بولی جاتی ہے, 'goes being spoken'.", "tokens": [["یہاں", "M", "adverb", "yahāṅ", "here"], ["اُردُو", "S", "proper noun", "urdū", "Urdu"], ["بولی", "V", "verb (perfective participle)", "bolī", "spoken"], ["جاتی", "V", "verb (passive auxiliary)", "jātī", "goes (is)"], ["ہے۔", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-ur19.mp3", "text": "یہاں اُردُو بولی جاتی ہے۔"}, {"id": "ur20", "pattern": "Existential", "clue": "🌳", "meaning": "There are many trees in the park.", "note": "", "tokens": [["پارک", "O", "noun (oblique)", "pārk", "park"], ["میں", "L", "postposition", "meṅ", "in"], ["بَہُت", "M", "determiner", "bahut", "many"], ["پیڑ", "S", "noun", "peṛ", "trees"], ["ہیں۔", "V", "linking verb", "haiṅ", "are"]], "audio": "assets/sent-ur20.mp3", "text": "پارک میں بَہُت پیڑ ہیں۔"}, {"id": "ur21", "pattern": "Conditional · اگر … تو", "clue": "🌧️", "meaning": "If it rains, we will stay home.", "note": "اگر (if) pairs with تو (then) in the second half.", "tokens": [["اگر", "L", "conjunction", "agar", "if"], ["بارِش", "S", "noun", "bārish", "rain"], ["ہُوئی", "V", "verb (perfective)", "huī", "happens"], ["تو", "L", "conjunction", "to", "then"], ["ہم", "S", "pronoun", "ham", "we"], ["گھر", "O", "noun", "ghar", "home"], ["رَہیں گے۔", "V", "verb (future)", "raheṅge", "will stay"]], "audio": "assets/sent-ur21.mp3", "text": "اگر بارِش ہُوئی تو ہم گھر رَہیں گے۔"}, {"id": "ur22", "pattern": "Exclamatory", "clue": "🌸", "meaning": "What a beautiful flower!", "note": "", "tokens": [["کِتنا", "M", "exclamatory word", "kitnā", "how"], ["خُوبصُورَت", "M", "adjective", "khūbsūrat", "beautiful"], ["پُھول", "S", "noun", "phūl", "flower"], ["ہے!", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-ur22.mp3", "text": "کِتنا خُوبصُورَت پُھول ہے!"}, {"id": "ur23", "pattern": "Present continuous · رہا ہے", "clue": "📖", "meaning": "She is reading now.", "note": "رہی ہے (rahī hai) shows an action in progress.", "tokens": [["وہ", "S", "pronoun", "woh", "she"], ["ابھی", "M", "adverb", "abhī", "now"], ["پَڑھ", "V", "verb (stem)", "paṛh", "read"], ["رَہی", "V", "auxiliary verb (continuous)", "rahī", "-ing (f.)"], ["ہے۔", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-ur23.mp3", "text": "وہ ابھی پَڑھ رَہی ہے۔"}, {"id": "ur24", "pattern": "Peculiar · dative experiencer (پسند)", "clue": "☕", "meaning": "I like tea. (To me tea is liked.)", "note": "The liker is marked with کو and the verb agrees with the thing liked.", "tokens": [["مُجھے", "O", "pronoun (dative)", "mujhe", "to me"], ["چائے", "S", "noun", "cāe", "tea"], ["پَسَند", "M", "adjective/noun", "pasand", "liked"], ["ہے۔", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-ur24.mp3", "text": "مُجھے چائے پَسَند ہے۔"}, {"id": "ur25", "pattern": "Declarative · SVOO", "clue": "🎁", "meaning": "She gave me a gift.", "note": "", "tokens": [["اُس", "S", "pronoun (oblique)", "us", "she"], ["نے", "L", "postposition (ergative)", "ne", "(doer marker)"], ["مُجھے", "O", "pronoun (indirect object)", "mujhe", "to me"], ["تُحفہ", "O", "noun (direct object)", "tohfa", "gift"], ["دِیا۔", "V", "verb (perfective)", "diyā", "gave"]], "audio": "assets/sent-ur25.mp3", "text": "اُس نے مُجھے تُحفہ دِیا۔"}]}, {"code": "zh", "name": "中文", "dir": "ltr", "font": "f-zh", "joiner": "", "sentences": [{"id": "zh01", "pattern": "Declarative · SVO", "clue": "🐱", "meaning": "The cat drinks milk.", "note": "Basic order is SVO, like English — but the verb never changes form.", "tokens": [["猫", "S", "noun", "māo", "cat"], ["喝", "V", "verb", "hē", "drinks"], ["牛奶。", "O", "noun", "niúnǎi", "milk"]], "audio": "assets/sent-zh01.mp3", "text": "猫喝牛奶。"}, {"id": "zh02", "pattern": "Declarative · SVO", "clue": "📖", "meaning": "She reads a book.", "note": "No tense endings: time is shown by words like 每天 or particles like 了.", "tokens": [["她", "S", "pronoun", "tā", "she"], ["看", "V", "verb", "kàn", "reads"], ["书。", "O", "noun", "shū", "book"]], "audio": "assets/sent-zh02.mp3", "text": "她看书。"}, {"id": "zh03", "pattern": "Declarative · SV", "clue": "🐦", "meaning": "The bird sings.", "note": "", "tokens": [["鸟", "S", "noun", "niǎo", "bird"], ["唱歌。", "V", "verb", "chànggē", "sings"]], "audio": "assets/sent-zh03.mp3", "text": "鸟唱歌。"}, {"id": "zh04", "pattern": "Peculiar · adjective predicate (no 是)", "clue": "😊", "meaning": "She is happy.", "note": "Adjectives are verbs in Chinese — no word for 'is' is needed.", "tokens": [["她", "S", "pronoun", "tā", "she"], ["很", "M", "adverb", "hěn", "very"], ["高兴。", "V", "adjective (predicate)", "gāoxìng", "happy"]], "audio": "assets/sent-zh04.mp3", "text": "她很高兴。"}, {"id": "zh05", "pattern": "Declarative · SVC (是)", "clue": "👩‍🏫", "meaning": "My mother is a teacher.", "note": "是 (shì) links two nouns, like English is.", "tokens": [["我", "M", "pronoun (possessive)", "wǒ", "my"], ["妈妈", "S", "noun", "māma", "mother"], ["是", "V", "linking verb", "shì", "is"], ["老师。", "O", "noun (complement)", "lǎoshī", "teacher"]], "audio": "assets/sent-zh05.mp3", "text": "我妈妈是老师。"}, {"id": "zh06", "pattern": "Peculiar · topic–comment", "clue": "🍎", "meaning": "Apples, I like to eat them. (I like apples.)", "note": "The topic (苹果) comes first, then a comment about it — very typical Chinese.", "tokens": [["苹果", "O", "noun (topic)", "píngguǒ", "apples"], ["我", "S", "pronoun", "wǒ", "I"], ["喜欢", "V", "verb", "xǐhuan", "like"], ["吃。", "V", "verb", "chī", "eat"]], "audio": "assets/sent-zh06.mp3", "text": "苹果我喜欢吃。"}, {"id": "zh07", "pattern": "Peculiar · topic–comment", "clue": "🇨🇳", "meaning": "Chinese, he speaks very well.", "note": "", "tokens": [["汉语", "O", "noun (topic)", "Hànyǔ", "Chinese"], ["他", "S", "pronoun", "tā", "he"], ["说", "V", "verb", "shuō", "speaks"], ["得", "L", "particle (complement marker)", "de", "(manner marker)"], ["很", "M", "adverb", "hěn", "very"], ["好。", "M", "adjective", "hǎo", "well"]], "audio": "assets/sent-zh07.mp3", "text": "汉语他说得很好。"}, {"id": "zh08", "pattern": "Peculiar · 把 construction", "clue": "🚪", "meaning": "Please close the door. (Take the door and close it.)", "note": "把 moves the object before the verb to show what is done to it.", "tokens": [["请", "M", "adverb (politeness)", "qǐng", "please"], ["把", "L", "preposition (bǎ)", "bǎ", "(object marker)"], ["门", "O", "noun", "mén", "door"], ["关", "V", "verb", "guān", "close"], ["上。", "V", "verb (result complement)", "shàng", "shut"]], "audio": "assets/sent-zh08.mp3", "text": "请把门关上。"}, {"id": "zh09", "pattern": "Peculiar · 把 construction", "clue": "📚", "meaning": "She put the book on the table.", "note": "", "tokens": [["她", "S", "pronoun", "tā", "she"], ["把", "L", "preposition (bǎ)", "bǎ", "(object marker)"], ["书", "O", "noun", "shū", "book"], ["放", "V", "verb", "fàng", "put"], ["在", "L", "preposition", "zài", "at/on"], ["桌子", "O", "noun", "zhuōzi", "table"], ["上。", "M", "noun (localiser)", "shàng", "on top"]], "audio": "assets/sent-zh09.mp3", "text": "她把书放在桌子上。"}, {"id": "zh10", "pattern": "Peculiar · 被 passive", "clue": "🪟", "meaning": "The window was broken by the wind.", "note": "被 (bèi) marks the passive, usually for something unfortunate.", "tokens": [["窗户", "S", "noun", "chuānghu", "window"], ["被", "L", "preposition (passive bèi)", "bèi", "by"], ["风", "O", "noun (doer)", "fēng", "wind"], ["吹", "V", "verb", "chuī", "blow"], ["破", "V", "verb (result complement)", "pò", "broken"], ["了。", "L", "particle (aspect)", "le", "(completed)"]], "audio": "assets/sent-zh10.mp3", "text": "窗户被风吹破了。"}, {"id": "zh11", "pattern": "Peculiar · aspect 了 (completed)", "clue": "🍽️", "meaning": "I have eaten. (I ate.)", "note": "了 after the verb shows the action is completed — aspect, not tense.", "tokens": [["我", "S", "pronoun", "wǒ", "I"], ["吃", "V", "verb", "chī", "eat"], ["了。", "L", "particle (aspect)", "le", "(completed)"]], "audio": "assets/sent-zh11.mp3", "text": "我吃了。"}, {"id": "zh12", "pattern": "Peculiar · aspect 过 (experience)", "clue": "🇨🇳", "meaning": "I have been to China (before).", "note": "过 shows a past experience: 'have ever …'.", "tokens": [["我", "S", "pronoun", "wǒ", "I"], ["去", "V", "verb", "qù", "go"], ["过", "L", "particle (aspect)", "guo", "(experience)"], ["中国。", "O", "proper noun", "Zhōngguó", "China"]], "audio": "assets/sent-zh12.mp3", "text": "我去过中国。"}, {"id": "zh13", "pattern": "Peculiar · aspect 着 (ongoing state)", "clue": "🚪", "meaning": "The door is open. (stands open)", "note": "着 shows a continuing state.", "tokens": [["门", "S", "noun", "mén", "door"], ["开", "V", "verb", "kāi", "open"], ["着。", "L", "particle (aspect)", "zhe", "(ongoing)"]], "audio": "assets/sent-zh13.mp3", "text": "门开着。"}, {"id": "zh14", "pattern": "Peculiar · 是…的 (emphasis)", "clue": "🚆", "meaning": "I came by train. (It was by train that I came.)", "note": "是…的 wraps around the detail being emphasised.", "tokens": [["我", "S", "pronoun", "wǒ", "I"], ["是", "V", "linking verb (emphasis)", "shì", "it was"], ["坐", "V", "verb", "zuò", "by (sit)"], ["火车", "O", "noun", "huǒchē", "train"], ["来", "V", "verb", "lái", "came"], ["的。", "L", "particle", "de", "(emphasis)"]], "audio": "assets/sent-zh14.mp3", "text": "我是坐火车来的。"}, {"id": "zh15", "pattern": "Peculiar · measure word", "clue": "📚", "meaning": "There is a book on the table.", "note": "Nouns are counted with measure words: 一本书 = one + 本 (for books) + book.", "tokens": [["桌子", "O", "noun", "zhuōzi", "table"], ["上", "M", "noun (localiser)", "shàng", "on top"], ["有", "V", "verb (existential)", "yǒu", "there is"], ["一", "M", "number", "yī", "one"], ["本", "M", "measure word", "běn", "(for books)"], ["书。", "O", "noun", "shū", "book"]], "audio": "assets/sent-zh15.mp3", "text": "桌子上有一本书。"}, {"id": "zh16", "pattern": "Peculiar · measure word", "clue": "🐱", "meaning": "I have two cats.", "note": "只 is the measure word for small animals.", "tokens": [["我", "S", "pronoun", "wǒ", "I"], ["有", "V", "verb", "yǒu", "have"], ["两", "M", "number", "liǎng", "two"], ["只", "M", "measure word", "zhī", "(for animals)"], ["猫。", "O", "noun", "māo", "cats"]], "audio": "assets/sent-zh16.mp3", "text": "我有两只猫。"}, {"id": "zh17", "pattern": "Interrogative · 吗 particle", "clue": "☕", "meaning": "Do you drink tea?", "note": "Add 吗 to a statement to make a yes/no question — word order unchanged.", "tokens": [["你", "S", "pronoun", "nǐ", "you"], ["喝", "V", "verb", "hē", "drink"], ["茶", "O", "noun", "chá", "tea"], ["吗？", "L", "question particle", "ma", "(question marker)"]], "audio": "assets/sent-zh17.mp3", "text": "你喝茶吗？"}, {"id": "zh18", "pattern": "Interrogative · wh- (in place)", "clue": "📍", "meaning": "Where do you live?", "note": "The wh- word stays where the answer would go — no inversion.", "tokens": [["你", "S", "pronoun", "nǐ", "you"], ["住", "V", "verb", "zhù", "live"], ["在", "L", "preposition", "zài", "at"], ["哪里？", "O", "question word (pronoun)", "nǎlǐ", "where"]], "audio": "assets/sent-zh18.mp3", "text": "你住在哪里？"}, {"id": "zh19", "pattern": "Negative · 不", "clue": "☕", "meaning": "I do not drink coffee.", "note": "不 (bù) negates habits and the present/future.", "tokens": [["我", "S", "pronoun", "wǒ", "I"], ["不", "M", "adverb (negation)", "bù", "not"], ["喝", "V", "verb", "hē", "drink"], ["咖啡。", "O", "noun", "kāfēi", "coffee"]], "audio": "assets/sent-zh19.mp3", "text": "我不喝咖啡。"}, {"id": "zh20", "pattern": "Negative · 没 (past)", "clue": "🏫", "meaning": "He did not go to school yesterday.", "note": "没 (méi) negates completed/past actions.", "tokens": [["他", "S", "pronoun", "tā", "he"], ["昨天", "M", "noun (time)", "zuótiān", "yesterday"], ["没", "M", "adverb (negation)", "méi", "did not"], ["去", "V", "verb", "qù", "go"], ["学校。", "O", "noun", "xuéxiào", "school"]], "audio": "assets/sent-zh20.mp3", "text": "他昨天没去学校。"}, {"id": "zh21", "pattern": "Imperative", "clue": "🪑", "meaning": "Please sit down.", "note": "", "tokens": [["请", "M", "adverb (politeness)", "qǐng", "please"], ["坐。", "V", "verb (imperative)", "zuò", "sit"]], "audio": "assets/sent-zh21.mp3", "text": "请坐。"}, {"id": "zh22", "pattern": "Compound · 但是", "clue": "🌧️", "meaning": "It rained, but we played outside.", "note": "", "tokens": [["下雨", "V", "verb", "xiàyǔ", "rained"], ["了，", "L", "particle (aspect)", "le", "(completed)"], ["但是", "L", "conjunction", "dànshì", "but"], ["我们", "S", "pronoun", "wǒmen", "we"], ["在", "L", "preposition", "zài", "at"], ["外面", "O", "noun", "wàimian", "outside"], ["玩。", "V", "verb", "wán", "played"]], "audio": "assets/sent-zh22.mp3", "text": "下雨了，但是我们在外面玩。"}, {"id": "zh23", "pattern": "Complex · 因为…所以", "clue": "🏠", "meaning": "Because it rained, I stayed home.", "note": "Chinese pairs the linkers: 因为 (because) … 所以 (therefore).", "tokens": [["因为", "L", "conjunction", "yīnwèi", "because"], ["下雨，", "V", "verb", "xiàyǔ", "rained"], ["所以", "L", "conjunction", "suǒyǐ", "therefore"], ["我", "S", "pronoun", "wǒ", "I"], ["在", "L", "preposition", "zài", "at"], ["家", "O", "noun", "jiā", "home"], ["休息。", "V", "verb", "xiūxi", "rested"]], "audio": "assets/sent-zh23.mp3", "text": "因为下雨，所以我在家休息。"}, {"id": "zh24", "pattern": "Conditional · 如果…就", "clue": "🌧️", "meaning": "If it rains, we will stay home.", "note": "如果 (if) pairs with 就 (then) in the result clause.", "tokens": [["如果", "L", "conjunction", "rúguǒ", "if"], ["下雨，", "V", "verb", "xiàyǔ", "rains"], ["我们", "S", "pronoun", "wǒmen", "we"], ["就", "L", "adverb (then)", "jiù", "then"], ["在", "L", "preposition", "zài", "at"], ["家", "O", "noun", "jiā", "home"], ["休息。", "V", "verb", "xiūxi", "rest"]], "audio": "assets/sent-zh24.mp3", "text": "如果下雨，我们就在家休息。"}, {"id": "zh25", "pattern": "Peculiar · comparison 比", "clue": "🏃", "meaning": "He is taller than me.", "note": "比 (bǐ) makes comparisons: A 比 B + adjective.", "tokens": [["他", "S", "pronoun", "tā", "he"], ["比", "L", "preposition (comparison)", "bǐ", "than"], ["我", "O", "pronoun", "wǒ", "me"], ["高。", "V", "adjective (predicate)", "gāo", "tall"]], "audio": "assets/sent-zh25.mp3", "text": "他比我高。"}, {"id": "zh26", "pattern": "Exclamatory", "clue": "🌸", "meaning": "What a beautiful flower!", "note": "", "tokens": [["多么", "M", "exclamatory adverb", "duōme", "how"], ["美丽", "M", "adjective", "měilì", "beautiful"], ["的", "L", "particle", "de", "(linking)"], ["花", "S", "noun", "huā", "flower"], ["啊！", "L", "particle (exclamation)", "a", "!"]], "audio": "assets/sent-zh26.mp3", "text": "多么美丽的花啊！"}]}, {"code": "hi", "name": "हिन्दी", "dir": "ltr", "font": "f-hi", "joiner": " ", "sentences": [{"id": "hi01", "pattern": "Declarative · SOV", "clue": "🐱", "meaning": "The cat drinks milk.", "note": "Hindi order is Subject + Object + Verb — the verb comes last.", "tokens": [["बिल्ली", "S", "noun", "billī", "cat"], ["दूध", "O", "noun", "dūdh", "milk"], ["पीती", "V", "verb (participle)", "pītī", "drinks (f.)"], ["है।", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-hi01.mp3", "text": "बिल्ली दूध पीती है।"}, {"id": "hi02", "pattern": "Declarative · SOV", "clue": "📖", "meaning": "She reads a book.", "note": "", "tokens": [["वह", "S", "pronoun", "vah", "she"], ["किताब", "O", "noun", "kitāb", "book"], ["पढ़ती", "V", "verb (participle)", "paṛhtī", "reads (f.)"], ["है।", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-hi02.mp3", "text": "वह किताब पढ़ती है।"}, {"id": "hi03", "pattern": "Declarative · SV", "clue": "🐦", "meaning": "The bird sings.", "note": "", "tokens": [["चिड़िया", "S", "noun", "ciṛiyā", "bird"], ["गाती", "V", "verb (participle)", "gātī", "sings (f.)"], ["है।", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-hi03.mp3", "text": "चिड़िया गाती है।"}, {"id": "hi04", "pattern": "Declarative · SVC", "clue": "😊", "meaning": "She is happy.", "note": "The copula है (hai) comes at the very end.", "tokens": [["वह", "S", "pronoun", "vah", "she"], ["खुश", "M", "adjective", "khush", "happy"], ["है।", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-hi04.mp3", "text": "वह खुश है।"}, {"id": "hi05", "pattern": "Declarative · SVC", "clue": "👩‍🏫", "meaning": "My mother is a teacher.", "note": "", "tokens": [["मेरी", "M", "possessive pronoun", "merī", "my"], ["माँ", "S", "noun", "māṅ", "mother"], ["अध्यापिका", "O", "noun (complement)", "adhyāpikā", "teacher (f.)"], ["हैं।", "V", "linking verb (honorific)", "haiṅ", "is (respectful)"]], "audio": "assets/sent-hi05.mp3", "text": "मेरी माँ अध्यापिका हैं।"}, {"id": "hi06", "pattern": "Peculiar · postposition + oblique", "clue": "📚", "meaning": "The book is on the table.", "note": "Postpositions come AFTER the noun, and the noun turns oblique: मेज़ पर = table-on.", "tokens": [["किताब", "S", "noun", "kitāb", "book"], ["मेज़", "O", "noun (oblique)", "mez", "table"], ["पर", "L", "postposition", "par", "on"], ["है।", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-hi06.mp3", "text": "किताब मेज़ पर है।"}, {"id": "hi07", "pattern": "Peculiar · oblique case", "clue": "🏠", "meaning": "The boy goes to the big house.", "note": "Before a postposition, बड़ा becomes बड़े (oblique) and घर stays — adjectives change shape too.", "tokens": [["लड़का", "S", "noun", "laṛkā", "boy"], ["बड़े", "M", "adjective (oblique)", "baṛe", "big"], ["घर", "O", "noun (oblique)", "ghar", "house"], ["को", "L", "postposition", "ko", "to"], ["जाता", "V", "verb (participle)", "jātā", "goes (m.)"], ["है।", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-hi07.mp3", "text": "लड़का बड़े घर को जाता है।"}, {"id": "hi08", "pattern": "Peculiar · ergative ने", "clue": "🍞", "meaning": "I ate bread.", "note": "In a completed transitive action the doer takes ने and the verb agrees with the object.", "tokens": [["मैं", "S", "pronoun", "maiṅ", "I"], ["ने", "L", "postposition (ergative)", "ne", "(doer marker)"], ["रोटी", "O", "noun", "roṭī", "bread"], ["खाई।", "V", "verb (perfective)", "khāī", "ate (f., agrees with bread)"]], "audio": "assets/sent-hi08.mp3", "text": "मैं ने रोटी खाई।"}, {"id": "hi09", "pattern": "Peculiar · ergative ने", "clue": "📖", "meaning": "She read the book.", "note": "पढ़ी is feminine because किताब is feminine — not because the reader is.", "tokens": [["उस", "S", "pronoun (oblique)", "us", "she"], ["ने", "L", "postposition (ergative)", "ne", "(doer marker)"], ["किताब", "O", "noun", "kitāb", "book"], ["पढ़ी।", "V", "verb (perfective)", "paṛhī", "read (f.)"]], "audio": "assets/sent-hi09.mp3", "text": "उस ने किताब पढ़ी।"}, {"id": "hi10", "pattern": "Peculiar · compound verb", "clue": "🍽️", "meaning": "He ate up the food.", "note": "खा लिया: लिया (took) adds 'completely, for oneself' to the main verb.", "tokens": [["उस", "S", "pronoun (oblique)", "us", "he"], ["ने", "L", "postposition (ergative)", "ne", "(doer marker)"], ["खाना", "O", "noun", "khānā", "food"], ["खा", "V", "verb (stem)", "khā", "eat"], ["लिया।", "V", "verb (compound)", "liyā", "took (completely)"]], "audio": "assets/sent-hi10.mp3", "text": "उस ने खाना खा लिया।"}, {"id": "hi11", "pattern": "Peculiar · compound verb", "clue": "🚪", "meaning": "Please open the door.", "note": "खोल दीजिए: दीजिए adds 'for someone else' and politeness.", "tokens": [["दरवाज़ा", "O", "noun", "darvāzā", "door"], ["खोल", "V", "verb (stem)", "khol", "open"], ["दीजिए।", "V", "verb (compound, honorific imperative)", "dījiye", "please give (the opening)"]], "audio": "assets/sent-hi11.mp3", "text": "दरवाज़ा खोल दीजिए।"}, {"id": "hi12", "pattern": "Peculiar · honorific आप", "clue": "👋", "meaning": "How are you? (respectful)", "note": "आप is the respectful 'you'; verbs take the plural/respectful form हैं.", "tokens": [["आप", "S", "pronoun (honorific)", "āp", "you (respectful)"], ["कैसे", "M", "question word (adverb)", "kaise", "how"], ["हैं?", "V", "linking verb (honorific)", "haiṅ", "are"]], "audio": "assets/sent-hi12.mp3", "text": "आप कैसे हैं?"}, {"id": "hi13", "pattern": "Interrogative · क्या yes/no", "clue": "☕", "meaning": "Do you drink tea?", "note": "क्या at the start makes a yes/no question; word order does not change.", "tokens": [["क्या", "L", "question particle", "kyā", "(question marker)"], ["आप", "S", "pronoun (honorific)", "āp", "you"], ["चाय", "O", "noun", "cāy", "tea"], ["पीते", "V", "verb (participle)", "pīte", "drink"], ["हैं?", "V", "auxiliary verb", "haiṅ", "do (auxiliary)"]], "audio": "assets/sent-hi13.mp3", "text": "क्या आप चाय पीते हैं?"}, {"id": "hi14", "pattern": "Interrogative · wh-", "clue": "📍", "meaning": "Where do you live?", "note": "The wh- word stays in place — no inversion like English.", "tokens": [["आप", "S", "pronoun (honorific)", "āp", "you"], ["कहाँ", "M", "question word (adverb)", "kahāṅ", "where"], ["रहते", "V", "verb (participle)", "rahte", "live"], ["हैं?", "V", "auxiliary verb", "haiṅ", "do (auxiliary)"]], "audio": "assets/sent-hi14.mp3", "text": "आप कहाँ रहते हैं?"}, {"id": "hi15", "pattern": "Imperative · honorific", "clue": "🪑", "meaning": "Please sit down.", "note": "बैठिए is the respectful imperative for आप.", "tokens": [["बैठिए।", "V", "verb (honorific imperative)", "baiṭhiye", "please sit"]], "audio": "assets/sent-hi15.mp3", "text": "बैठिए।"}, {"id": "hi16", "pattern": "Negative", "clue": "☕", "meaning": "I do not drink coffee.", "note": "नहीं stands before the verb and the auxiliary है drops away.", "tokens": [["मैं", "S", "pronoun", "maiṅ", "I"], ["कॉफ़ी", "O", "noun", "kôfī", "coffee"], ["नहीं", "M", "adverb (negation)", "nahīṅ", "not"], ["पीता।", "V", "verb (participle)", "pītā", "drink (m.)"]], "audio": "assets/sent-hi16.mp3", "text": "मैं कॉफ़ी नहीं पीता।"}, {"id": "hi17", "pattern": "Compound · और / लेकिन", "clue": "🌧️", "meaning": "It rained, but we played outside.", "note": "", "tokens": [["बारिश", "S", "noun", "bārish", "rain"], ["हुई,", "V", "verb (perfective)", "huī", "happened"], ["लेकिन", "L", "conjunction", "lekin", "but"], ["हम", "S", "pronoun", "ham", "we"], ["बाहर", "M", "adverb", "bāhar", "outside"], ["खेले।", "V", "verb (perfective)", "khele", "played"]], "audio": "assets/sent-hi17.mp3", "text": "बारिश हुई, लेकिन हम बाहर खेले।"}, {"id": "hi18", "pattern": "Complex · क्योंकि", "clue": "🏠", "meaning": "I stayed home because it rained.", "note": "", "tokens": [["मैं", "S", "pronoun", "maiṅ", "I"], ["घर", "O", "noun", "ghar", "home"], ["रहा", "V", "verb (perfective)", "rahā", "stayed"], ["क्योंकि", "L", "conjunction", "kyoṅki", "because"], ["बारिश", "S", "noun", "bārish", "rain"], ["हुई।", "V", "verb (perfective)", "huī", "happened"]], "audio": "assets/sent-hi18.mp3", "text": "मैं घर रहा क्योंकि बारिश हुई।"}, {"id": "hi19", "pattern": "Passive", "clue": "🌍", "meaning": "Hindi is spoken here.", "note": "Passive: perfective participle + जाना — बोली जाती है, 'goes being spoken'.", "tokens": [["यहाँ", "M", "adverb", "yahāṅ", "here"], ["हिन्दी", "S", "proper noun", "hindī", "Hindi"], ["बोली", "V", "verb (perfective participle)", "bolī", "spoken"], ["जाती", "V", "verb (passive auxiliary)", "jātī", "goes (is)"], ["है।", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-hi19.mp3", "text": "यहाँ हिन्दी बोली जाती है।"}, {"id": "hi20", "pattern": "Existential", "clue": "🌳", "meaning": "There are many trees in the park.", "note": "", "tokens": [["पार्क", "O", "noun (oblique)", "pārk", "park"], ["में", "L", "postposition", "meṅ", "in"], ["बहुत", "M", "determiner", "bahut", "many"], ["पेड़", "S", "noun", "peṛ", "trees"], ["हैं।", "V", "linking verb", "haiṅ", "are"]], "audio": "", "text": "पार्क में बहुत पेड़ हैं।"}, {"id": "hi21", "pattern": "Conditional · अगर … तो", "clue": "🌧️", "meaning": "If it rains, we will stay home.", "note": "अगर (if) pairs with तो (then) in the second half.", "tokens": [["अगर", "L", "conjunction", "agar", "if"], ["बारिश", "S", "noun", "bārish", "rain"], ["हुई", "V", "verb (perfective)", "huī", "happens"], ["तो", "L", "conjunction", "to", "then"], ["हम", "S", "pronoun", "ham", "we"], ["घर", "O", "noun", "ghar", "home"], ["रहेंगे।", "V", "verb (future)", "raheṅge", "will stay"]], "audio": "assets/sent-hi21.mp3", "text": "अगर बारिश हुई तो हम घर रहेंगे।"}, {"id": "hi22", "pattern": "Exclamatory", "clue": "🌸", "meaning": "What a beautiful flower!", "note": "", "tokens": [["कितना", "M", "exclamatory word", "kitnā", "how"], ["सुंदर", "M", "adjective", "sundar", "beautiful"], ["फूल", "S", "noun", "phūl", "flower"], ["है!", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-hi22.mp3", "text": "कितना सुंदर फूल है!"}, {"id": "hi23", "pattern": "Present continuous · रहा है", "clue": "📖", "meaning": "She is reading now.", "note": "रही है shows an action in progress.", "tokens": [["वह", "S", "pronoun", "vah", "she"], ["अभी", "M", "adverb", "abhī", "now"], ["पढ़", "V", "verb (stem)", "paṛh", "read"], ["रही", "V", "auxiliary verb (continuous)", "rahī", "-ing (f.)"], ["है।", "V", "auxiliary verb", "hai", "is"]], "audio": "assets/sent-hi23.mp3", "text": "वह अभी पढ़ रही है।"}, {"id": "hi24", "pattern": "Peculiar · dative experiencer (पसंद)", "clue": "☕", "meaning": "I like tea. (To me tea is liked.)", "note": "The liker takes को (मुझे) and the verb agrees with the thing liked.", "tokens": [["मुझे", "O", "pronoun (dative)", "mujhe", "to me"], ["चाय", "S", "noun", "cāy", "tea"], ["पसंद", "M", "adjective/noun", "pasand", "liked"], ["है।", "V", "linking verb", "hai", "is"]], "audio": "assets/sent-hi24.mp3", "text": "मुझे चाय पसंद है।"}, {"id": "hi25", "pattern": "Peculiar · चाहिए (need)", "clue": "💧", "meaning": "I need water. (To me water is needed.)", "note": "चाहिए works like पसंद: the needer is dative, the needed thing is the subject.", "tokens": [["मुझे", "O", "pronoun (dative)", "mujhe", "to me"], ["पानी", "S", "noun", "pānī", "water"], ["चाहिए।", "V", "verb (need)", "cāhiye", "is needed"]], "audio": "assets/sent-hi25.mp3", "text": "मुझे पानी चाहिए।"}, {"id": "hi26", "pattern": "Declarative · SVOO", "clue": "🎁", "meaning": "She gave me a gift.", "note": "", "tokens": [["उस", "S", "pronoun (oblique)", "us", "she"], ["ने", "L", "postposition (ergative)", "ne", "(doer marker)"], ["मुझे", "O", "pronoun (indirect object)", "mujhe", "to me"], ["उपहार", "O", "noun (direct object)", "uphār", "gift"], ["दिया।", "V", "verb (perfective)", "diyā", "gave"]], "audio": "assets/sent-hi26.mp3", "text": "उस ने मुझे उपहार दिया।"}]}, {"code": "ar", "name": "العربية", "dir": "rtl", "font": "f-ar", "joiner": " ", "sentences": [{"id": "ar01", "pattern": "Declarative · VSO", "clue": "🐱", "meaning": "The cat drinks milk.", "note": "Classical Arabic order is Verb + Subject + Object — the verb comes first.", "tokens": [["تَشْرَبُ", "V", "verb", "tashrabu", "drinks"], ["الْقِطَّةُ", "S", "noun", "al-qiṭṭatu", "the cat"], ["الْحَلِيبَ.", "O", "noun", "al-ḥalība", "the milk"]], "audio": "assets/sent-ar01.mp3", "text": "تَشْرَبُ الْقِطَّةُ الْحَلِيبَ."}, {"id": "ar02", "pattern": "Declarative · SVO", "clue": "📖", "meaning": "She reads a book.", "note": "Modern Arabic also uses SVO, especially in speech and news.", "tokens": [["هِيَ", "S", "pronoun", "hiya", "she"], ["تَقْرَأُ", "V", "verb", "taqraʾu", "reads"], ["كِتَابًا.", "O", "noun", "kitāban", "a book"]], "audio": "assets/sent-ar02.mp3", "text": "هِيَ تَقْرَأُ كِتَابًا."}, {"id": "ar03", "pattern": "Declarative · VS", "clue": "🐦", "meaning": "The bird sings.", "note": "", "tokens": [["يُغَرِّدُ", "V", "verb", "yugharridu", "sings"], ["الْعُصْفُورُ.", "S", "noun", "al-ʿuṣfūru", "the bird"]], "audio": "assets/sent-ar03.mp3", "text": "يُغَرِّدُ الْعُصْفُورُ."}, {"id": "ar04", "pattern": "Peculiar · nominal sentence (no 'is')", "clue": "😊", "meaning": "She is happy.", "note": "A nominal sentence has NO verb 'to be' in the present: she + happy is complete.", "tokens": [["هِيَ", "S", "pronoun", "hiya", "she"], ["سَعِيدَةٌ.", "M", "adjective (predicate)", "saʿīdatun", "happy"]], "audio": "assets/sent-ar04.mp3", "text": "هِيَ سَعِيدَةٌ."}, {"id": "ar05", "pattern": "Peculiar · nominal sentence", "clue": "👩‍🏫", "meaning": "My mother is a teacher.", "note": "", "tokens": [["أُمِّي", "S", "noun + attached pronoun", "ummī", "my mother"], ["مُعَلِّمَةٌ.", "O", "noun (predicate)", "muʿallimatun", "a teacher"]], "audio": "assets/sent-ar05.mp3", "text": "أُمِّي مُعَلِّمَةٌ."}, {"id": "ar06", "pattern": "Peculiar · nominal sentence (place)", "clue": "📚", "meaning": "The book is on the table.", "note": "Place phrases are the predicate — still no word for 'is'.", "tokens": [["الْكِتَابُ", "S", "noun", "al-kitābu", "the book"], ["عَلَى", "L", "preposition", "ʿalā", "on"], ["الطَّاوِلَةِ.", "O", "noun", "aṭ-ṭāwilati", "the table"]], "audio": "assets/sent-ar06.mp3", "text": "الْكِتَابُ عَلَى الطَّاوِلَةِ."}, {"id": "ar07", "pattern": "Peculiar · iḍāfa construct", "clue": "🏠", "meaning": "The door of the house is big. (The house-door is big.)", "note": "Iḍāfa joins two nouns: بَابُ الْبَيْتِ = door-of the-house, with no word for 'of'.", "tokens": [["بَابُ", "S", "noun (iḍāfa)", "bābu", "door (of)"], ["الْبَيْتِ", "O", "noun (genitive)", "al-bayti", "the house"], ["كَبِيرٌ.", "M", "adjective (predicate)", "kabīrun", "big"]], "audio": "assets/sent-ar07.mp3", "text": "بَابُ الْبَيْتِ كَبِيرٌ."}, {"id": "ar08", "pattern": "Peculiar · iḍāfa construct", "clue": "📖", "meaning": "The student's book is new.", "note": "", "tokens": [["كِتَابُ", "S", "noun (iḍāfa)", "kitābu", "book (of)"], ["الطَّالِبِ", "O", "noun (genitive)", "aṭ-ṭālibi", "the student"], ["جَدِيدٌ.", "M", "adjective (predicate)", "jadīdun", "new"]], "audio": "assets/sent-ar08.mp3", "text": "كِتَابُ الطَّالِبِ جَدِيدٌ."}, {"id": "ar09", "pattern": "Peculiar · dual", "clue": "👬", "meaning": "The two boys are playing.", "note": "Arabic has a dual number for exactly two: الْوَلَدَانِ, with its own verb ending.", "tokens": [["الْوَلَدَانِ", "S", "noun (dual)", "al-waladāni", "the two boys"], ["يَلْعَبَانِ.", "V", "verb (dual)", "yalʿabāni", "are playing (two)"]], "audio": "assets/sent-ar09.mp3", "text": "الْوَلَدَانِ يَلْعَبَانِ."}, {"id": "ar10", "pattern": "Peculiar · attached pronoun (object)", "clue": "👀", "meaning": "I see him every day.", "note": "Object pronouns attach to the verb's end: أَرَاهُ = I-see-him, one word.", "tokens": [["أَرَاهُ", "V", "verb + attached pronoun", "arāhu", "I see him"], ["كُلَّ", "M", "determiner", "kulla", "every"], ["يَوْمٍ.", "M", "noun (time)", "yawmin", "day"]], "audio": "assets/sent-ar10.mp3", "text": "أَرَاهُ كُلَّ يَوْمٍ."}, {"id": "ar11", "pattern": "Peculiar · attached pronoun (possessive)", "clue": "🏠", "meaning": "His house is near the school.", "note": "Possession also attaches: بَيْتُهُ = house-his.", "tokens": [["بَيْتُهُ", "S", "noun + attached pronoun", "baytuhu", "his house"], ["قَرِيبٌ", "M", "adjective (predicate)", "qarībun", "near"], ["مِنَ", "L", "preposition", "mina", "from"], ["الْمَدْرَسَةِ.", "O", "noun", "al-madrasati", "the school"]], "audio": "assets/sent-ar11.mp3", "text": "بَيْتُهُ قَرِيبٌ مِنَ الْمَدْرَسَةِ."}, {"id": "ar12", "pattern": "Interrogative · هل yes/no", "clue": "☕", "meaning": "Do you drink tea?", "note": "هَلْ at the start makes a yes/no question.", "tokens": [["هَلْ", "L", "question particle", "hal", "(question marker)"], ["تَشْرَبُ", "V", "verb", "tashrabu", "do you drink"], ["الشَّايَ؟", "O", "noun", "ash-shāya", "the tea"]], "audio": "assets/sent-ar12.mp3", "text": "هَلْ تَشْرَبُ الشَّايَ؟"}, {"id": "ar13", "pattern": "Interrogative · wh-", "clue": "📍", "meaning": "Where do you live?", "note": "", "tokens": [["أَيْنَ", "M", "question word (adverb)", "ayna", "where"], ["تَسْكُنُ؟", "V", "verb", "taskunu", "do you live"]], "audio": "assets/sent-ar13.mp3", "text": "أَيْنَ تَسْكُنُ؟"}, {"id": "ar14", "pattern": "Imperative", "clue": "🚪", "meaning": "Open the door, please.", "note": "", "tokens": [["اِفْتَحِ", "V", "verb (imperative)", "iftaḥi", "open"], ["الْبَابَ", "O", "noun", "al-bāba", "the door"], ["مِنْ", "L", "preposition", "min", "from"], ["فَضْلِكَ.", "O", "noun + attached pronoun", "faḍlika", "your favour (please)"]], "audio": "assets/sent-ar14.mp3", "text": "اِفْتَحِ الْبَابَ مِنْ فَضْلِكَ."}, {"id": "ar15", "pattern": "Negative · لَا", "clue": "☕", "meaning": "I do not drink coffee.", "note": "لَا negates the present tense.", "tokens": [["لَا", "M", "particle (negation)", "lā", "not"], ["أَشْرَبُ", "V", "verb", "ashrabu", "I drink"], ["الْقَهْوَةَ.", "O", "noun", "al-qahwata", "the coffee"]], "audio": "assets/sent-ar15.mp3", "text": "لَا أَشْرَبُ الْقَهْوَةَ."}, {"id": "ar16", "pattern": "Negative · لَمْ (past)", "clue": "🏫", "meaning": "He did not go to school yesterday.", "note": "لَمْ + shortened verb negates the past: لَمْ يَذْهَبْ = he did not go.", "tokens": [["لَمْ", "M", "particle (negation)", "lam", "did not"], ["يَذْهَبْ", "V", "verb (jussive)", "yadhhab", "go"], ["إِلَى", "L", "preposition", "ilā", "to"], ["الْمَدْرَسَةِ", "O", "noun", "al-madrasati", "the school"], ["أَمْسِ.", "M", "adverb", "amsi", "yesterday"]], "audio": "assets/sent-ar16.mp3", "text": "لَمْ يَذْهَبْ إِلَى الْمَدْرَسَةِ أَمْسِ."}, {"id": "ar17", "pattern": "Compound · وَ / لَكِنْ", "clue": "🌧️", "meaning": "It rained, but we played outside.", "note": "وَ (and) attaches to the next word — here لَكِنْ carries the contrast.", "tokens": [["نَزَلَ", "V", "verb", "nazala", "fell"], ["الْمَطَرُ،", "S", "noun", "al-maṭaru", "the rain"], ["لَكِنْ", "L", "conjunction", "lākin", "but"], ["لَعِبْنَا", "V", "verb", "laʿibnā", "we played"], ["فِي", "L", "preposition", "fī", "in"], ["الْخَارِجِ.", "O", "noun", "al-khāriji", "the outside"]], "audio": "assets/sent-ar17.mp3", "text": "نَزَلَ الْمَطَرُ، لَكِنْ لَعِبْنَا فِي الْخَارِجِ."}, {"id": "ar18", "pattern": "Complex · لِأَنَّ", "clue": "🏠", "meaning": "I stayed home because it rained.", "note": "", "tokens": [["بَقِيتُ", "V", "verb", "baqītu", "I stayed"], ["فِي", "L", "preposition", "fī", "in"], ["الْبَيْتِ", "O", "noun", "al-bayti", "the house"], ["لِأَنَّ", "L", "conjunction", "liʾanna", "because"], ["الْمَطَرَ", "S", "noun", "al-maṭara", "the rain"], ["نَزَلَ.", "V", "verb", "nazala", "fell"]], "audio": "assets/sent-ar18.mp3", "text": "بَقِيتُ فِي الْبَيْتِ لِأَنَّ الْمَطَرَ نَزَلَ."}, {"id": "ar19", "pattern": "Passive", "clue": "🌍", "meaning": "Arabic is spoken here.", "note": "The passive is made by changing the verb's vowels: تُتَكَلَّمُ, 'is spoken'.", "tokens": [["تُتَكَلَّمُ", "V", "verb (passive)", "tutakallamu", "is spoken"], ["الْعَرَبِيَّةُ", "S", "proper noun", "al-ʿarabiyyatu", "Arabic"], ["هُنَا.", "M", "adverb", "hunā", "here"]], "audio": "assets/sent-ar19.mp3", "text": "تُتَكَلَّمُ الْعَرَبِيَّةُ هُنَا."}, {"id": "ar20", "pattern": "Existential · هُنَاكَ", "clue": "🌳", "meaning": "There are many trees in the park.", "note": "", "tokens": [["هُنَاكَ", "M", "adverb (existential)", "hunāka", "there are"], ["أَشْجَارٌ", "S", "noun", "ashjārun", "trees"], ["كَثِيرَةٌ", "M", "adjective", "kathīratun", "many"], ["فِي", "L", "preposition", "fī", "in"], ["الْحَدِيقَةِ.", "O", "noun", "al-ḥadīqati", "the park"]], "audio": "assets/sent-ar20.mp3", "text": "هُنَاكَ أَشْجَارٌ كَثِيرَةٌ فِي الْحَدِيقَةِ."}, {"id": "ar21", "pattern": "Conditional · إِذَا", "clue": "🌧️", "meaning": "If it rains, we will stay home.", "note": "", "tokens": [["إِذَا", "L", "conjunction", "idhā", "if"], ["نَزَلَ", "V", "verb", "nazala", "falls"], ["الْمَطَرُ،", "S", "noun", "al-maṭaru", "the rain"], ["سَنَبْقَى", "V", "verb (future)", "sanabqā", "we will stay"], ["فِي", "L", "preposition", "fī", "in"], ["الْبَيْتِ.", "O", "noun", "al-bayti", "the house"]], "audio": "assets/sent-ar21.mp3", "text": "إِذَا نَزَلَ الْمَطَرُ، سَنَبْقَى فِي الْبَيْتِ."}, {"id": "ar22", "pattern": "Exclamatory · مَا أَفْعَلَ", "clue": "🌸", "meaning": "What a beautiful flower!", "note": "مَا أَجْمَلَ is the fixed exclamation pattern: 'how beautiful …!'.", "tokens": [["مَا", "M", "exclamatory particle", "mā", "how"], ["أَجْمَلَ", "V", "verb (exclamation)", "ajmala", "beautiful"], ["هَذِهِ", "M", "demonstrative", "hādhihi", "this"], ["الزَّهْرَةَ!", "O", "noun", "az-zahrata", "the flower"]], "audio": "assets/sent-ar22.mp3", "text": "مَا أَجْمَلَ هَذِهِ الزَّهْرَةَ!"}, {"id": "ar23", "pattern": "Peculiar · كَانَ (past 'was')", "clue": "😴", "meaning": "He was tired yesterday.", "note": "The present needs no 'is', but the past uses كَانَ (kāna).", "tokens": [["كَانَ", "V", "linking verb (past)", "kāna", "was"], ["مُتْعَبًا", "M", "adjective (predicate)", "mutʿaban", "tired"], ["أَمْسِ.", "M", "adverb", "amsi", "yesterday"]], "audio": "assets/sent-ar23.mp3", "text": "كَانَ مُتْعَبًا أَمْسِ."}, {"id": "ar24", "pattern": "Peculiar · لَيْسَ (negative nominal)", "clue": "🏠", "meaning": "The house is not big.", "note": "لَيْسَ negates a nominal sentence: 'is not'.", "tokens": [["الْبَيْتُ", "S", "noun", "al-baytu", "the house"], ["لَيْسَ", "V", "linking verb (negative)", "laysa", "is not"], ["كَبِيرًا.", "M", "adjective (predicate)", "kabīran", "big"]], "audio": "assets/sent-ar24.mp3", "text": "الْبَيْتُ لَيْسَ كَبِيرًا."}, {"id": "ar25", "pattern": "Future · سَـ", "clue": "✈️", "meaning": "We will travel tomorrow.", "note": "سَـ attached to the verb makes the near future.", "tokens": [["سَنُسَافِرُ", "V", "verb (future)", "sanusāfiru", "we will travel"], ["غَدًا.", "M", "adverb", "ghadan", "tomorrow"]], "audio": "assets/sent-ar25.mp3", "text": "سَنُسَافِرُ غَدًا."}, {"id": "ar26", "pattern": "Declarative · SVOO", "clue": "🎁", "meaning": "She gave me a gift.", "note": "", "tokens": [["أَعْطَتْنِي", "V", "verb + attached pronoun", "aʿṭatnī", "she gave me"], ["هَدِيَّةً.", "O", "noun", "hadiyyatan", "a gift"]], "audio": "assets/sent-ar26.mp3", "text": "أَعْطَتْنِي هَدِيَّةً."}]}, {"code": "ks", "name": "کٲشُر", "dir": "rtl", "font": "f-urdu", "joiner": " ", "sentences": [{"id": "ks01", "pattern": "Declarative · V2", "clue": "📖", "meaning": "He reads a book. / He is reading a book.", "note": "Kashmiri is verb-second: the auxiliary چھُ stands second, before the object and main verb.", "tokens": [["سُہ", "S", "pronoun", "su", "he"], ["چھُ", "V", "auxiliary verb", "chhu", "is"], ["کِتاب", "O", "noun", "kitāb", "book"], ["پَران۔", "V", "verb (participle)", "parān", "reading"]], "audio": "assets/sent-ks01.mp3", "text": "سُہ چھُ کِتاب پَران۔"}, {"id": "ks02", "pattern": "Declarative · V2", "clue": "☕", "meaning": "She drinks tea.", "note": "چھِ is the feminine auxiliary — it agrees with the subject.", "tokens": [["سۄ", "S", "pronoun", "sɔ", "she"], ["چھِ", "V", "auxiliary verb (f.)", "chhi", "is"], ["چای", "O", "noun", "cāy", "tea"], ["چَوان۔", "V", "verb (participle)", "cavān", "drinking"]], "audio": "assets/sent-ks02.mp3", "text": "سۄ چھِ چای چَوان۔"}, {"id": "ks03", "pattern": "Declarative · V2 (central vowel ə)", "clue": "🏫", "meaning": "I teach Kashmiri.", "note": "بہٕ (bə, I) carries the central vowel ə — a sound Urdu does not have.", "tokens": [["بہٕ", "S", "pronoun", "bə", "I"], ["چھُس", "V", "auxiliary verb", "chhus", "am"], ["کٲشُر", "O", "proper noun", "kəːshur", "Kashmiri"], ["پَرناوان۔", "V", "verb (participle)", "parnāvān", "teaching"]], "audio": "", "text": "بہٕ چھُس کٲشُر پَرناوان۔"}, {"id": "ks04", "pattern": "Peculiar · V2 with fronted object", "clue": "📚", "meaning": "The book, he is reading it.", "note": "Put the object first and the auxiliary still stands second: کتاب چھُ سُہ پران.", "tokens": [["کِتاب", "O", "noun (fronted topic)", "kitāb", "book"], ["چھُ", "V", "auxiliary verb", "chhu", "is"], ["سُہ", "S", "pronoun", "su", "he"], ["پَران۔", "V", "verb (participle)", "parān", "reading"]], "audio": "assets/sent-ks04.mp3", "text": "کِتاب چھُ سُہ پَران۔"}, {"id": "ks05", "pattern": "Peculiar · ergative", "clue": "🍚", "meaning": "I ate rice.", "note": "مےٚ (mye) is the ergative 'I' for a completed transitive action; بَتہٕ ends in central ə.", "tokens": [["مےٚ", "S", "pronoun (ergative)", "mye", "I (ergative)"], ["کھۍو", "V", "verb (perfective)", "khyov", "ate"], ["بَتہٕ۔", "O", "noun", "batə", "rice"]], "audio": "assets/sent-ks05.mp3", "text": "مےٚ کھۍو بَتہٕ۔"}, {"id": "ks06", "pattern": "Peculiar · ergative + palatalisation", "clue": "📖", "meaning": "He/she gave me a book.", "note": "تٔمۍ (təmʲ) shows both the central vowel ə and palatalisation ʲ in the ergative pronoun.", "tokens": [["تٔمۍ", "S", "pronoun (ergative)", "təmʲ", "he/she (ergative)"], ["دِت", "V", "verb (perfective, f.)", "dit", "gave"], ["مےٚ", "O", "pronoun (dative)", "mye", "to me"], ["کِتاب۔", "O", "noun", "kitāb", "book"]], "audio": "assets/sent-ks06.mp3", "text": "تٔمۍ دِت مےٚ کِتاب۔"}, {"id": "ks07", "pattern": "Declarative · SVC", "clue": "🏠", "meaning": "This is my home.", "note": "گَرٕ (garə, home) ends in the central vowel ə.", "tokens": [["یِہ", "S", "demonstrative pronoun", "yi", "this"], ["چھُ", "V", "linking verb", "chhu", "is"], ["میون", "M", "possessive pronoun", "myon", "my"], ["گَرٕ۔", "O", "noun (complement)", "garə", "home"]], "audio": "", "text": "یِہ چھُ میون گَرٕ۔"}, {"id": "ks08", "pattern": "Declarative · SVC (əː)", "clue": "👩", "meaning": "Mother is at home.", "note": "مٲج (məːj, mother) carries the long central vowel əː, written ٲ.", "tokens": [["مٲج", "S", "noun", "məːj", "mother"], ["چھِ", "V", "linking verb (f.)", "chhi", "is"], ["گَرِ۔", "M", "noun (locative)", "gari", "at home"]], "audio": "", "text": "مٲج چھِ گَرِ۔"}, {"id": "ks09", "pattern": "Peculiar · postposition", "clue": "📚", "meaning": "The book is on the table.", "note": "پۍٹھ (pyoṭh, on) follows the noun, which turns oblique: میزَس پۍٹھ.", "tokens": [["کِتاب", "S", "noun", "kitāb", "book"], ["چھِ", "V", "linking verb (f.)", "chhi", "is"], ["میزَس", "O", "noun (oblique)", "mēzas", "table"], ["پۍٹھ۔", "L", "postposition", "pyoṭh", "on"]], "audio": "assets/sent-ks09.mp3", "text": "کِتاب چھِ میزَس پۍٹھ۔"}, {"id": "ks10", "pattern": "Interrogative · wh-", "clue": "📍", "meaning": "Where are you (respectful) going?", "note": "تُہۍ (tuhʲ) is the respectful 'you', with palatalisation; ژ in گَژھان sounds ts.", "tokens": [["تُہۍ", "S", "pronoun (honorific)", "tuhʲ", "you (respectful)"], ["چھِوٕ", "V", "auxiliary verb", "chhivə", "are"], ["کَتِ", "M", "question word (adverb)", "kati", "where"], ["گَژھان؟", "V", "verb (participle)", "gatshān", "going"]], "audio": "", "text": "تُہۍ چھِوٕ کَتِ گَژھان؟"}, {"id": "ks11", "pattern": "Peculiar · question particle -ā", "clue": "☕", "meaning": "Are you drinking tea?", "note": "Yes/no questions add -ā to the auxiliary: چھُکھا (chhukhā, are you?).", "tokens": [["چھُکھا", "V", "auxiliary verb + question particle", "chhukhā", "are you?"], ["ژٕ", "S", "pronoun", "tsə", "you"], ["چای", "O", "noun", "cāy", "tea"], ["چَوان؟", "V", "verb (participle)", "cavān", "drinking"]], "audio": "", "text": "چھُکھا ژٕ چای چَوان؟"}, {"id": "ks12", "pattern": "Interrogative · wh-", "clue": "🤔", "meaning": "What are you (respectful) doing?", "note": "", "tokens": [["تُہۍ", "S", "pronoun (honorific)", "tuhʲ", "you (respectful)"], ["چھِوٕ", "V", "auxiliary verb", "chhivə", "are"], ["کیاہ", "O", "question word (pronoun)", "kyāh", "what"], ["کَران؟", "V", "verb (participle)", "karān", "doing"]], "audio": "", "text": "تُہۍ چھِوٕ کیاہ کَران؟"}, {"id": "ks13", "pattern": "Negative", "clue": "☕", "meaning": "I do not drink tea.", "note": "Negation نہٕ (na) stands straight after the auxiliary.", "tokens": [["بہٕ", "S", "pronoun", "bə", "I"], ["چھُس", "V", "auxiliary verb", "chhus", "am"], ["نہٕ", "M", "adverb (negation)", "na", "not"], ["چای", "O", "noun", "cāy", "tea"], ["چَوان۔", "V", "verb (participle)", "cavān", "drinking"]], "audio": "assets/sent-ks13.mp3", "text": "بہٕ چھُس نہٕ چای چَوان۔"}, {"id": "ks14", "pattern": "Negative · past", "clue": "🏠", "meaning": "He did not go home.", "note": "", "tokens": [["سُہ", "S", "pronoun", "su", "he"], ["گَو", "V", "verb (perfective)", "gav", "went"], ["نہٕ", "M", "adverb (negation)", "na", "not"], ["گَرٕ۔", "O", "noun", "garə", "home"]], "audio": "", "text": "سُہ گَو نہٕ گَرٕ۔"}, {"id": "ks15", "pattern": "Imperative", "clue": "📖", "meaning": "Read the book!", "note": "The imperative verb stands first, with no subject written.", "tokens": [["پَر", "V", "verb (imperative)", "par", "read"], ["کِتاب!", "O", "noun", "kitāb", "book"]], "audio": "assets/sent-ks15.mp3", "text": "پَر کِتاب!"}, {"id": "ks16", "pattern": "Compound · تہٕ (and)", "clue": "☕", "meaning": "I drink tea and he reads a book.", "note": "تہٕ (tə) is 'and' — another central-vowel word.", "tokens": [["بہٕ", "S", "pronoun", "bə", "I"], ["چھُس", "V", "auxiliary verb", "chhus", "am"], ["چای", "O", "noun", "cāy", "tea"], ["چَوان", "V", "verb (participle)", "cavān", "drinking"], ["تہٕ", "L", "conjunction", "tə", "and"], ["سُہ", "S", "pronoun", "su", "he"], ["چھُ", "V", "auxiliary verb", "chhu", "is"], ["کِتاب", "O", "noun", "kitāb", "book"], ["پَران۔", "V", "verb (participle)", "parān", "reading"]], "audio": "", "text": "بہٕ چھُس چای چَوان تہٕ سُہ چھُ کِتاب پَران۔"}, {"id": "ks17", "pattern": "Existential", "clue": "🏠", "meaning": "There is a book in the house.", "note": "منٛز (manz, in) is a postposition; گَرَس is the oblique of گَرٕ.", "tokens": [["گَرَس", "O", "noun (oblique)", "garas", "house"], ["منٛز", "L", "postposition", "manz", "in"], ["چھِ", "V", "linking verb (f.)", "chhi", "is"], ["اَکھ", "M", "number/determiner", "akh", "one/a"], ["کِتاب۔", "S", "noun", "kitāb", "book"]], "audio": "assets/sent-ks17.mp3", "text": "گَرَس منٛز چھِ اَکھ کِتاب۔"}, {"id": "ks18", "pattern": "Peculiar · dative experiencer (پسند)", "clue": "☕", "meaning": "I like tea. (To me tea is liked.)", "note": "The liker is dative (مےٚ) and the auxiliary agrees with چای, the thing liked.", "tokens": [["مےٚ", "O", "pronoun (dative)", "mye", "to me"], ["چھِ", "V", "linking verb (f.)", "chhi", "is"], ["چای", "S", "noun", "cāy", "tea"], ["پَسَند۔", "M", "adjective/noun", "pasand", "liked"]], "audio": "assets/sent-ks18.mp3", "text": "مےٚ چھِ چای پَسَند۔"}, {"id": "ks19", "pattern": "Peculiar · ability (ہیٚکُن)", "clue": "🗣️", "meaning": "I can speak Kashmiri.", "note": "ہیٚکٕ (hekə, can) is Kashmiri's own ability verb, with central ə.", "tokens": [["بہٕ", "S", "pronoun", "bə", "I"], ["ہیٚکٕ", "V", "modal verb", "hekə", "can"], ["کٲشُر", "O", "proper noun", "kəːshur", "Kashmiri"], ["بولِتھ۔", "V", "verb (infinitive)", "bolith", "speak"]], "audio": "", "text": "بہٕ ہیٚکٕ کٲشُر بولِتھ۔"}, {"id": "ks20", "pattern": "Declarative · future", "clue": "🏠", "meaning": "I will go home.", "note": "گَژھٕ (gatshə, I will go) ends in central ə; ژ sounds ts.", "tokens": [["بہٕ", "S", "pronoun", "bə", "I"], ["گَژھٕ", "V", "verb (future)", "gatshə", "will go"], ["گَرٕ۔", "O", "noun", "garə", "home"]], "audio": "", "text": "بہٕ گَژھٕ گَرٕ۔"}, {"id": "ks21", "pattern": "Conditional · اگر", "clue": "🚶", "meaning": "If he comes, I will go.", "note": "", "tokens": [["اگر", "L", "conjunction", "agar", "if"], ["سُہ", "S", "pronoun", "su", "he"], ["یِیِ،", "V", "verb (future)", "yiyi", "comes"], ["بہٕ", "S", "pronoun", "bə", "I"], ["گَژھٕ۔", "V", "verb (future)", "gatshə", "will go"]], "audio": "", "text": "اگر سُہ یِیِ، بہٕ گَژھٕ۔"}, {"id": "ks22", "pattern": "Peculiar · passive with آو", "clue": "📖", "meaning": "The book was read.", "note": "Kashmiri makes a passive with آو (āv, came) + the infinitive: 'the book came to be read'.", "tokens": [["کِتاب", "S", "noun", "kitāb", "book"], ["آو", "V", "auxiliary verb (passive)", "āv", "came (was)"], ["پَرنہٕ۔", "V", "verb (infinitive, oblique)", "parnə", "to read"]], "audio": "assets/sent-ks22.mp3", "text": "کِتاب آو پَرنہٕ۔"}, {"id": "ks23", "pattern": "Declarative · present perfect", "clue": "📚", "meaning": "I have read the book.", "note": "پٔرٕمٕژ (pərəməts) is the feminine perfect participle, full of central vowels and ts.", "tokens": [["مےٚ", "S", "pronoun (ergative)", "mye", "I (ergative)"], ["چھِ", "V", "auxiliary verb (f.)", "chhi", "has"], ["کِتاب", "O", "noun", "kitāb", "book"], ["پٔرٕمٕژ۔", "V", "verb (perfect participle, f.)", "pərəməts", "read"]], "audio": "", "text": "مےٚ چھِ کِتاب پٔرٕمٕژ۔"}, {"id": "ks24", "pattern": "Exclamatory", "clue": "🏠", "meaning": "Wow! This house is very beautiful.", "note": "سۄنٛدَر (sondar) has the open vowel ɔ written ۄ; بٔڑ (bəḍ) has central ə.", "tokens": [["واہ!", "M", "interjection", "wāh", "wow"], ["یِہ", "S", "demonstrative pronoun", "yi", "this"], ["گَرٕ", "S", "noun", "garə", "house"], ["چھُ", "V", "linking verb", "chhu", "is"], ["بٔڑ", "M", "adverb", "bəḍ", "very"], ["سۄنٛدَر!", "M", "adjective", "sondar", "beautiful"]], "audio": "", "text": "واہ! یِہ گَرٕ چھُ بٔڑ سۄنٛدَر!"}, {"id": "ks25", "pattern": "Declarative · SV", "clue": "🧒", "meaning": "The child is playing.", "note": "", "tokens": [["شُر", "S", "noun", "shur", "child"], ["چھُ", "V", "auxiliary verb", "chhu", "is"], ["گِنٛدان۔", "V", "verb (participle)", "gindān", "playing"]], "audio": "", "text": "شُر چھُ گِنٛدان۔"}, {"id": "ks26", "pattern": "Peculiar · honorific", "clue": "👩‍🏫", "meaning": "You (respectful) are a teacher.", "note": "تُہۍ takes the plural/respectful auxiliary چھِوٕ.", "tokens": [["تُہۍ", "S", "pronoun (honorific)", "tuhʲ", "you (respectful)"], ["چھِوٕ", "V", "linking verb (honorific)", "chhivə", "are"], ["اُستاد۔", "O", "noun (complement)", "ustād", "teacher"]], "audio": "assets/sent-ks26.mp3", "text": "تُہۍ چھِوٕ اُستاد۔"}]}]};
+/* Emu's Sentence Builder (Shareable) */
+var ROLES = {S:"Subject", V:"Verb", O:"Object", M:"Modifier", L:"Linker"};
+var POS_OPTIONS = ["noun","pronoun","verb","auxiliary verb","copula","adjective","adverb","determiner",
+  "preposition","postposition","conjunction","particle","question word","numeral","classifier",
+  "interjection","infinitive","gerund","modal verb","light verb","other"];
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function $(id){return document.getElementById(id);}
+
+/* ---------- Kashmiri studio storage (this device only) ---------- */
+var KS_KEY = "emu-ks-studio-v1";
+var ksStore = {added:[], corrections:{}};
+try{
+  var raw = localStorage.getItem(KS_KEY);
+  if(raw){ var parsed = JSON.parse(raw); if(parsed && parsed.added) ksStore = parsed; }
+}catch(e){}
+function saveKs(){
+  try{ localStorage.setItem(KS_KEY, JSON.stringify(ksStore)); }
+  catch(e){ alertMsg("This browser could not save the Kashmiri studio data (storage may be full)."); }
+}
+
+/* ---------- State ---------- */
+var state = {
+  lang: "en",
+  mode: "guided",
+  guidedIdx: {},          /* per language */
+  slots: [],              /* tile ids placed, null = empty */
+  tiles: [],              /* shuffled token indices */
+  done: false,
+  hints: 0,
+  freeTrain: [],          /* tokens [w,r,pos,tr] */
+  depot: {},              /* code -> [entries] session only */
+  depotOpen: {},          /* code -> bool */
+  sessionAdded: {},       /* code -> [sentences] added this visit (non-Kashmiri) */
+  studioEditId: null,
+  studioCorrectIdx: null,
+  rec: null
+};
+DATA.langs.forEach(function(l){
+  state.guidedIdx[l.code] = 0;
+  state.depot[l.code] = [];
+  state.sessionAdded[l.code] = [];
+});
+state.depotOpen["en"] = true;
+
+function langMeta(code){
+  for(var i=0;i<DATA.langs.length;i++) if(DATA.langs[i].code===code) return DATA.langs[i];
+  return DATA.langs[0];
+}
+function joinTokens(meta, tokens){ return tokens.map(function(t){return t[0];}).join(meta.joiner); }
+
+/* Effective sentence list: built-ins (with Kashmiri corrections) + added */
+function getSentences(code){
+  var meta = langMeta(code);
+  var list = meta.sentences.map(function(s, i){
+    if(code==="ks" && ksStore.corrections[i]){
+      var c = ksStore.corrections[i];
+      return {pattern:c.pattern||s.pattern, clue:c.clue||s.clue, meaning:c.meaning||s.meaning,
+        note:s.note, tokens:c.tokens, audio:c.audioData||s.audio, text:joinTokens(meta,c.tokens),
+        corrected:true, builtinIdx:i, originalText:s.text};
+    }
+    return {pattern:s.pattern, clue:s.clue, meaning:s.meaning, note:s.note, tokens:s.tokens,
+      audio:s.audio, text:s.text, builtinIdx:i};
+  });
+  if(code==="ks"){
+    ksStore.added.forEach(function(a){
+      list.push({pattern:a.pattern||"My Kashmiri sentence", clue:a.clue||"⭐", meaning:a.meaning||"",
+        note:"Added by you in the Kashmiri studio.", tokens:a.tokens,
+        audio:a.audioData||"", text:joinTokens(meta,a.tokens), mine:true, studioId:a.id});
+    });
+  }
+  (state.sessionAdded[code]||[]).forEach(function(a){
+    list.push({pattern:a.pattern||"My sentence", clue:a.clue||"⭐", meaning:a.meaning||"",
+      note:"Added by you this visit.", tokens:a.tokens, audio:"", text:joinTokens(meta,a.tokens), mine:true});
+  });
+  return list;
+}
+
+/* ---------- Audio ---------- */
+var player = $("player");
+function playClip(src){
+  if(!src){ return; }
+  try{ player.pause(); player.src = src; var p = player.play(); if(p && p.catch) p.catch(function(){}); }
+  catch(e){}
+}
+function alertMsg(m){ var el = $("msg"); if(el){ el.textContent = m; el.className = "msg bad"; } }
+
+/* ---------- Carriage / tile HTML ---------- */
+function carHTML(meta, tok, opts){
+  opts = opts || {};
+  var w=tok[0], r=tok[1], pos=tok[2], tr=tok[3]||"", gloss=tok[4]||"";
+  var inner = '<span class="rolebadge" aria-hidden="true">'+r+'</span>'
+    + '<div class="w '+meta.font+'">'+esc(w)+'</div>'
+    + (tr ? '<div class="tr">'+esc(tr)+'</div>' : '<div class="tr"></div>')
+    + '<div class="pos">'+esc(pos)+' · '+r+'</div>'
+    + (gloss ? '<div class="gloss" dir="ltr">'+esc(gloss)+'</div>' : '')
+    + '<div class="wheels"><i></i><i></i></div>';
+  if(opts.button){
+    return '<button type="button" class="car car-'+r+'" data-'+opts.button+'="'+opts.idx+'" '
+      + 'aria-label="'+esc(w)+', '+ROLES[r]+', '+esc(pos)+'">'+inner+'</button>';
+  }
+  return '<div class="car car-'+r+'">'+inner+'</div>';
+}
+function ghostHTML(r){
+  return '<div class="car slot-ghost g-'+r+'" data-slot-ghost aria-label="Empty '+ROLES[r]+' carriage">'
+    + '<span class="rolebadge" aria-hidden="true">'+r+'</span>'
+    + '<div class="w">'+r+'</div><div class="tr"></div>'
+    + '<div class="pos">'+ROLES[r]+'</div>'
+    + '<div class="wheels"><i></i><i></i></div></div>';
+}
+function tileHTML(meta, tok, idx, used){
+  var w=tok[0], r=tok[1], pos=tok[2], tr=tok[3]||"", gloss=tok[4]||"";
+  return '<button type="button" class="tile tile-'+r+(used?" used":"")+'" data-tile="'+idx+'" draggable="true" '
+    + 'aria-label="Word '+esc(w)+', '+ROLES[r]+', '+esc(pos)+(gloss?', meaning '+esc(gloss):'')+'">'
+    + '<div class="w '+meta.font+'">'+esc(w)+'</div>'
+    + (tr ? '<div class="tr">'+esc(tr)+'</div>' : '')
+    + '<div class="pos">'+esc(pos)+' · '+r+'</div>'
+    + (gloss ? '<div class="gloss" dir="ltr">'+esc(gloss)+'</div>' : '')
+    + '</button>';
+}
+function trainHTML(meta, carsInner, id, carCount){
+  return '<div class="station"><div class="train-scroll"><div class="train-wrap center'+(meta.dir==="rtl"?" rtl":"")+'" '
+    + 'id="'+id+'" dir="'+meta.dir+'" style="--cars:'+Math.max(1,carCount||1)+'">'
+    + '<div class="engine" aria-hidden="true">🚂</div>'+carsInner+'</div></div>'
+    + '<div class="track" aria-hidden="true"></div></div>';
+}
+function roleDots(tokens){
+  return '<span class="role-dots" aria-hidden="true">'+tokens.map(function(t){
+    return '<i class="rd-'+t[1]+'">'+t[1]+'</i>';}).join("")+'</span>';
+}
+
+/* ---------- Guided Trips ---------- */
+function currentSentence(){
+  var list = getSentences(state.lang);
+  var idx = state.guidedIdx[state.lang] % list.length;
+  if(idx<0) idx += list.length;
+  return {list:list, idx:idx, sent:list[idx]};
+}
+function shuffleTiles(n){
+  var a = []; for(var i=0;i<n;i++) a.push(i);
+  for(var k=a.length-1;k>0;k--){ var j=Math.floor(Math.random()*(k+1)); var t=a[k];a[k]=a[j];a[j]=t; }
+  if(n>2 && a.every(function(v,i){return v===i;})){ a.push(a.shift()); }
+  return a;
+}
+function resetGuided(){
+  var cur = currentSentence();
+  state.slots = cur.sent.tokens.map(function(){return null;});
+  state.tiles = shuffleTiles(cur.sent.tokens.length);
+  state.done = false; state.hints = 0;
+}
+function renderGuided(){
+  var meta = langMeta(state.lang);
+  var cur = currentSentence(), sent = cur.sent;
+  if(state.slots.length !== sent.tokens.length) resetGuided();
+  var placed = {};
+  state.slots.forEach(function(t){ if(t!==null) placed[t]=true; });
+  var cars = sent.tokens.map(function(tok, i){
+    var t = state.slots[i];
+    if(t===null) return ghostHTML(tok[1]);
+    return carHTML(meta, sent.tokens[t], {button:"slot", idx:i});
+  }).join("");
+  var tiles = state.tiles.map(function(t){
+    return tileHTML(meta, sent.tokens[t], t, !!placed[t]);
+  }).join("");
+  var badges = "";
+  if(sent.corrected) badges += ' <span class="badge">corrected by you</span>';
+  if(sent.mine) badges += ' <span class="badge">added by you</span>';
+  $("main").innerHTML =
+    '<section class="card">'
+    + '<div class="clue-row"><div class="clue-emoji" aria-hidden="true">'+esc(sent.clue)+'</div>'
+    + '<div class="clue-text"><span class="pattern-badge">'+esc(sent.pattern)+'</span>'+badges
+    + '<h2>'+esc(sent.meaning)+'</h2>'
+    + '<p>Tap the word carriages in the right order. The dashed carriages show which role goes where — '
+    + 'blue Subject, red Verb, green Object, yellow Modifier, orange Linker. Tap a placed carriage to send it back.</p>'
+    + (sent.note ? '<p class="note-line"><b>Pattern note:</b> '+esc(sent.note)+'</p>' : '')
+    + (sent.corrected ? '<p class="note-line">Originally: <span class="'+meta.font+'" dir="'+meta.dir+'">'+esc(sent.originalText)+'</span></p>' : '')
+    + '</div>'
+    + '<div class="clue-actions">'
+    + (sent.audio ? '<button class="btn btn-ghost" id="hearSent">🔊 Hear it</button>' : '')
+    + '<button class="btn btn-ghost" id="hintBtn">💡 Hint</button>'
+    + '</div></div>'
+    + '<p class="progress-line">Trip '+(cur.idx+1)+' of '+cur.list.length+' · '+esc(meta.name)+'</p>'
+    + trainHTML(meta, cars, "guidedTrain", sent.tokens.length)
+    + '<div class="tiles" id="tileTray" dir="'+meta.dir+'">'+tiles+'</div>'
+    + '<p class="msg" id="msg" role="status"></p>'
+    + '<div class="row-actions">'
+    + '<button class="btn btn-ghost" id="prevTrip">⬅ Previous trip</button>'
+    + '<button class="btn btn-ghost" id="clearSlots">↩ Clear carriages</button>'
+    + '<button class="btn btn-accent" id="nextTrip" '+(state.done?"":"disabled")+'>Next trip ➡</button>'
+    + '</div></section>';
+
+  if(sent.audio) $("hearSent").addEventListener("click", function(){ playClip(sent.audio); });
+  $("hintBtn").addEventListener("click", giveHint);
+  $("prevTrip").addEventListener("click", function(){
+    state.guidedIdx[state.lang] = (cur.idx - 1 + cur.list.length) % cur.list.length;
+    resetGuided(); renderGuided();
+  });
+  $("nextTrip").addEventListener("click", function(){
+    state.guidedIdx[state.lang] = (cur.idx + 1) % cur.list.length;
+    resetGuided(); renderGuided();
+  });
+  $("clearSlots").addEventListener("click", function(){ resetGuided(); renderGuided(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tile]"), function(el){
+    el.addEventListener("click", function(){ placeTile(parseInt(el.getAttribute("data-tile"),10)); });
+    el.addEventListener("dragstart", function(ev){
+      ev.dataTransfer.setData("text/plain", el.getAttribute("data-tile"));
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-slot]"), function(el){
+    el.addEventListener("click", function(){
+      if(state.done) return;
+      state.slots[parseInt(el.getAttribute("data-slot"),10)] = null;
+      renderGuided();
+    });
+  });
+  var train = $("guidedTrain");
+  train.addEventListener("dragover", function(ev){ ev.preventDefault(); });
+  train.addEventListener("drop", function(ev){
+    ev.preventDefault();
+    var t = parseInt(ev.dataTransfer.getData("text/plain"),10);
+    if(!isNaN(t)) placeTile(t);
+  });
+}
+function placeTile(t){
+  if(state.done) return;
+  if(state.slots.indexOf(t) !== -1) return;
+  var empty = state.slots.indexOf(null);
+  if(empty === -1) return;
+  state.slots[empty] = t;
+  renderGuided();
+  if(state.slots.indexOf(null) === -1) checkGuided();
+}
+function giveHint(){
+  var cur = currentSentence(), sent = cur.sent;
+  state.hints++;
+  for(var i=0;i<sent.tokens.length;i++){
+    if(state.slots[i] !== i){
+      var el = document.querySelector('[data-tile="'+i+'"]');
+      var msg = $("msg");
+      if(el && state.slots.indexOf(i)===-1){
+        el.classList.add("hint-glow");
+        msg.textContent = "Hint: the next carriage is “"+sent.tokens[i][0]+"” ("+ROLES[sent.tokens[i][1]]+").";
+      }else{
+        msg.textContent = "Hint: carriage "+(i+1)+" should be “"+sent.tokens[i][0]+"” ("+ROLES[sent.tokens[i][1]]+") — tap a placed carriage to send it back.";
+      }
+      msg.className = "msg";
+      return;
+    }
+  }
+}
+function checkGuided(){
+  var meta = langMeta(state.lang);
+  var cur = currentSentence(), sent = cur.sent;
+  var correct = state.slots.every(function(t,i){ return t===i; });
+  var msg = $("msg");
+  if(!correct){
+    var wrong = state.slots.filter(function(t,i){return t!==i;}).length;
+    msg.textContent = "Not quite — "+wrong+" carriage"+(wrong===1?" is":"s are")+" in the wrong place. Tap a carriage to send it back, or use a hint.";
+    msg.className = "msg bad";
+    var train = $("guidedTrain");
+    train.classList.remove("shake"); void train.offsetWidth; train.classList.add("shake");
+    return;
+  }
+  state.done = true;
+  msg.textContent = "🎉 Correct! “"+sent.text+"” — "+sent.pattern+". Parking it in your depot…";
+  msg.className = "msg good";
+  if(sent.audio) playClip(sent.audio);
+  parkInDepot(state.lang, {text:sent.text, pattern:sent.pattern, meaning:sent.meaning,
+    tokens:sent.tokens, audio:sent.audio});
+  var next = $("nextTrip"); if(next) next.disabled = false;
+  setTimeout(function(){
+    var train = $("guidedTrain");
+    if(train) train.classList.add(meta.dir==="rtl" ? "depart-rtl" : "depart-ltr");
+  }, 700);
+}
+
+/* ---------- Depot ---------- */
+function parkInDepot(code, entry){
+  state.depot[code].unshift(entry);
+  state.depotOpen[code] = true;
+}
+function renderDepot(){
+  var html = '<section class="card"><h2>🚉 My Sentence Train Depot</h2>'
+    + '<p class="muted">Completed sentence trains park here, organised language-wise. '
+    + 'Tap a language row to open or close its dropdown list. Parked trains last for this visit.</p>';
+  DATA.langs.forEach(function(meta){
+    var entries = state.depot[meta.code];
+    var open = !!state.depotOpen[meta.code];
+    html += '<details class="depot-lang" data-depot="'+meta.code+'"'+(open?" open":"")+'>'
+      + '<summary><span class="'+meta.font+'">'+esc(meta.name)+'</span>'
+      + '<span class="count">'+entries.length+'</span><span class="chev">▾</span></summary>'
+      + '<div class="depot-list">';
+    if(!entries.length){
+      html += '<p class="muted small">No trains parked yet — finish a Guided Trip or park a Free Build train.</p>';
+    }
+    entries.forEach(function(e, i){
+      html += '<div class="depot-item"><div class="sent">'
+        + '<div class="txt '+meta.font+'" dir="'+meta.dir+'">'+esc(e.text)+'</div>'
+        + '<div class="meta">'+roleDots(e.tokens)+esc(e.pattern)
+        + (e.meaning ? ' · '+esc(e.meaning) : '')+'</div></div>'
+        + (e.audio ? '<button class="mini-btn" data-depot-hear="'+meta.code+':'+i+'" aria-label="Hear this sentence">🔊</button>' : '')
+        + '<button class="mini-btn" data-depot-remove="'+meta.code+':'+i+'" aria-label="Remove from depot">✕</button>'
+        + '</div>';
+    });
+    html += '</div></details>';
+  });
+  html += '</section>';
+  $("main").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("details.depot-lang"), function(d){
+    d.addEventListener("toggle", function(){
+      state.depotOpen[d.getAttribute("data-depot")] = d.open;
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-depot-hear]"), function(el){
+    el.addEventListener("click", function(){
+      var p = el.getAttribute("data-depot-hear").split(":");
+      playClip(state.depot[p[0]][parseInt(p[1],10)].audio);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-depot-remove]"), function(el){
+    el.addEventListener("click", function(){
+      var p = el.getAttribute("data-depot-remove").split(":");
+      state.depot[p[0]].splice(parseInt(p[1],10),1);
+      renderDepot();
+    });
+  });
+}
+
+/* ---------- Free Build ---------- */
+function wordBank(code){
+  var seen = {}, bank = {S:[],V:[],O:[],M:[],L:[]};
+  getSentences(code).forEach(function(s){
+    s.tokens.forEach(function(t){
+      var key = t[0]+"|"+t[1];
+      if(!seen[key]){ seen[key]=true; bank[t[1]].push(t); }
+    });
+  });
+  return bank;
+}
+function renderFree(){
+  var meta = langMeta(state.lang);
+  var bank = wordBank(state.lang);
+  var cars = state.freeTrain.length
+    ? state.freeTrain.map(function(tok,i){ return carHTML(meta, tok, {button:"free-car", idx:i}); }).join("")
+    : '<div class="car slot-ghost"><div class="w">?</div><div class="tr"></div><div class="pos">tap words below</div><div class="wheels"><i></i><i></i></div></div>';
+  var html = '<section class="card"><h2>🛠️ Free Build</h2>'
+    + '<p class="muted">Tap words from the shed to couple them onto your train, in '+esc(meta.name)+' word order. '
+    + 'Tap a carriage to uncouple it. When your sentence is ready, send it to the depot.</p>'
+    + trainHTML(meta, cars, "freeTrain", Math.max(1,state.freeTrain.length))
+    + '<p class="msg" id="msg" role="status"></p>'
+    + '<div class="row-actions">'
+    + '<button class="btn btn-accent" id="parkFree" '+(state.freeTrain.length?"":"disabled")+'>🚂 Send train to depot</button>'
+    + '<button class="btn btn-ghost" id="clearFree">↩ Clear train</button>'
+    + '</div>';
+  ["S","V","O","M","L"].forEach(function(r){
+    html += '<div class="bank-group"><h3><span class="sw sw-'+r+'" style="width:26px;height:26px;border-radius:8px;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:\'Baloo 2\';font-weight:800">'+r+'</span> '
+      + ROLES[r]+' words</h3><div class="tiles" dir="'+meta.dir+'">'
+      + bank[r].map(function(tok){
+          return '<button type="button" class="tile tile-'+r+'" data-bank="'+esc(tok[0])+'|'+r+'" '
+            + 'aria-label="Add '+esc(tok[0])+', '+ROLES[r]+'">'
+            + '<div class="w '+meta.font+'">'+esc(tok[0])+'</div>'
+            + (tok[3] ? '<div class="tr">'+esc(tok[3])+'</div>' : '')
+            + '<div class="pos">'+esc(tok[2])+' · '+r+'</div></button>';
+        }).join("")
+      + '</div></div>';
+  });
+  html += '</section>' + addOwnHTML(meta);
+  $("main").innerHTML = html;
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-bank]"), function(el){
+    el.addEventListener("click", function(){
+      var key = el.getAttribute("data-bank");
+      var bankNow = wordBank(state.lang);
+      for(var r in bankNow){
+        for(var i=0;i<bankNow[r].length;i++){
+          if(bankNow[r][i][0]+"|"+r === key){ state.freeTrain.push(bankNow[r][i].slice()); }
+        }
+      }
+      renderFree();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-free-car]"), function(el){
+    el.addEventListener("click", function(){
+      state.freeTrain.splice(parseInt(el.getAttribute("data-free-car"),10),1);
+      renderFree();
+    });
+  });
+  $("clearFree").addEventListener("click", function(){ state.freeTrain=[]; renderFree(); });
+  var park = $("parkFree");
+  if(park) park.addEventListener("click", function(){
+    var text = joinTokens(meta, state.freeTrain);
+    parkInDepot(state.lang, {text:text, pattern:"Free Build", meaning:"", tokens:state.freeTrain.slice(), audio:""});
+    var msg = $("msg");
+    msg.textContent = "🎉 “"+text+"” is parked in the "+meta.name+" depot dropdown.";
+    msg.className = "msg good";
+    var train = $("freeTrain");
+    setTimeout(function(){ if(train) train.classList.add(meta.dir==="rtl"?"depart-rtl":"depart-ltr"); }, 350);
+    setTimeout(function(){ state.freeTrain=[]; if(state.mode==="free") renderFree(); }, 2100);
+  });
+  wireAddOwn(meta);
+}
+
+/* ---------- Add your own sentence ---------- */
+function splitWords(meta, text){
+  text = text.trim();
+  if(!text) return [];
+  if(meta.code==="zh"){
+    return text.split(/\s+/).filter(Boolean).length>1
+      ? text.split(/\s+/).filter(Boolean)
+      : text.split("");
+  }
+  return text.split(/\s+/).filter(Boolean);
+}
+function rolePickerHTML(words, translitWords, presetTokens){
+  return '<div class="role-picker" id="rolePicker">' + words.map(function(w,i){
+    var preset = presetTokens && presetTokens[i] ? presetTokens[i] : null;
+    var role = preset ? preset[1] : "S";
+    var pos = preset ? preset[2] : "noun";
+    var tr = preset ? (preset[3]||"") : (translitWords && translitWords[i] ? translitWords[i] : "");
+    var gloss = preset ? (preset[4]||"") : "";
+    return '<div class="rp-chip"><div class="w">'+esc(w)+'</div>'
+      + '<label class="small">Role<br><select data-rp-role="'+i+'">'
+      + ["S","V","O","M","L"].map(function(r){
+          return '<option value="'+r+'"'+(r===role?" selected":"")+'>'+r+' · '+ROLES[r]+'</option>';
+        }).join("")
+      + '</select></label><br><label class="small">Part of speech<br><select data-rp-pos="'+i+'">'
+      + POS_OPTIONS.concat(POS_OPTIONS.indexOf(pos)===-1?[pos]:[]).map(function(p){
+          return '<option value="'+esc(p)+'"'+(p===pos?" selected":"")+'>'+esc(p)+'</option>';
+        }).join("")
+      + '</select></label>'
+      + '<input type="hidden" data-rp-tr="'+i+'" value="'+esc(tr)+'">'
+      + '<input type="hidden" data-rp-gloss="'+i+'" value="'+esc(gloss)+'">'
+      + '</div>';
+  }).join("") + '</div>';
+}
+function readRolePicker(words){
+  return words.map(function(w,i){
+    var role = document.querySelector('[data-rp-role="'+i+'"]').value;
+    var pos = document.querySelector('[data-rp-pos="'+i+'"]').value;
+    var trEl = document.querySelector('[data-rp-tr="'+i+'"]');
+    var glossEl = document.querySelector('[data-rp-gloss="'+i+'"]');
+    return [w, role, pos, trEl ? trEl.value : "", glossEl ? glossEl.value : ""];
+  });
+}
+function addOwnHTML(meta){
+  var ksNote = meta.code==="ks"
+    ? " Kashmiri sentences you add here are saved in the Kashmiri pack on this device."
+    : " It joins Guided Trips for this visit.";
+  return '<section class="card"><h2>✏️ Add your own sentence</h2>'
+    + '<p class="muted">Type a '+esc(meta.name)+' sentence, split it into words, then give each word its carriage colour and part of speech.'+ksNote+'</p>'
+    + '<div class="form-grid">'
+    + '<label class="field"><span>Sentence'+(meta.code==="zh"?" (separate words with spaces)":"")+'</span>'
+    + '<input id="ownText" dir="'+meta.dir+'" class="'+meta.font+'" placeholder="'+(meta.dir==="rtl"?"…":"Type here…")+'"></label>'
+    + '<label class="field"><span>English meaning</span><input id="ownMeaning" placeholder="What it means"></label>'
+    + '<label class="field"><span>Transliteration (optional, word by word)</span><input id="ownTr" placeholder="e.g. main chāe pītā hū̃"></label>'
+    + '<label class="field"><span>Pattern label (optional)</span><input id="ownPattern" placeholder="e.g. My SOV sentence"></label>'
+    + '</div>'
+    + '<div class="row-actions"><button class="btn btn-primary" id="ownSplit">Split into carriages</button></div>'
+    + '<div id="ownPicker"></div>'
+    + '<p class="msg" id="ownMsg" role="status"></p>'
+    + '</section>';
+}
+function wireAddOwn(meta){
+  var words = [];
+  $("ownSplit").addEventListener("click", function(){
+    words = splitWords(meta, $("ownText").value);
+    var msg = $("ownMsg");
+    if(words.length<2){ msg.textContent="Please type a sentence of at least two words."; msg.className="msg bad"; return; }
+    var trWords = $("ownTr").value.trim().split(/\s+/).filter(Boolean);
+    $("ownPicker").innerHTML = rolePickerHTML(words, trWords, null)
+      + '<div class="row-actions"><button class="btn btn-accent" id="ownSave">Add to Guided Trips</button></div>';
+    msg.textContent = ""; msg.className = "msg";
+    $("ownSave").addEventListener("click", function(){
+      var tokens = readRolePicker(words);
+      var entry = {pattern:$("ownPattern").value.trim()||"My sentence", clue:"⭐",
+        meaning:$("ownMeaning").value.trim(), tokens:tokens};
+      if(meta.code==="ks"){
+        entry.id = "ks"+Date.now();
+        ksStore.added.push(entry); saveKs();
+      }else{
+        state.sessionAdded[meta.code].push(entry);
+      }
+      var list = getSentences(meta.code);
+      state.guidedIdx[meta.code] = list.length-1;
+      setMode("guided");
+    });
+  });
+}
+
+/* ---------- Kashmiri studio ---------- */
+function renderStudio(){
+  var box = $("studio");
+  if(state.lang !== "ks"){ box.hidden = true; box.innerHTML=""; return; }
+  var meta = langMeta("ks");
+  box.hidden = false;
+  var editing = null;
+  ksStore.added.forEach(function(a){ if(a.id===state.studioEditId) editing=a; });
+  var builtinOptions = meta.sentences.map(function(s,i){
+    var c = ksStore.corrections[i];
+    return '<option value="'+i+'"'+(state.studioCorrectIdx===i?" selected":"")+'>'
+      + esc(c ? joinTokens(meta,c.tokens) : s.text) + (c ? " (corrected by you)" : "") + '</option>';
+  }).join("");
+  var html = '<section class="card"><h2>🎙️ Kashmiri Sentence Studio</h2>'
+    + '<p class="muted">Add Kashmiri sentences in your own spelling and voice, or correct a built-in sentence. '
+    + 'Central vowels (ə, ɨ, əː — ٔ ٕ ٲ) and palatalisation (ʲ) belong in the spelling and transliteration. '
+    + 'Studio sentences and corrections are saved in this browser on this device and stay in the Kashmiri pack here.</p>'
+
+    + '<h3>'+(editing ? "Edit your Kashmiri sentence" : "Add a Kashmiri sentence in your own voice")+'</h3>'
+    + '<div class="form-grid">'
+    + '<label class="field"><span>Spelling (کٲشُر)</span><input id="stText" dir="rtl" class="f-urdu" value="'+esc(editing?joinTokens(meta,editing.tokens):"")+'" placeholder="بہٕ چھُس چاے چوان۔"></label>'
+    + '<label class="field"><span>Transliteration (ə, ɨ, ʲ…)</span><input id="stTr" value="'+esc(editing?editing.tokens.map(function(t){return t[3]||"";}).join(" "):"")+'" placeholder="bə chhus čāy čavān"></label>'
+    + '<label class="field"><span>English meaning</span><input id="stMeaning" value="'+esc(editing?editing.meaning||"":"")+'" placeholder="I drink tea"></label>'
+    + '<label class="field"><span>Pattern label</span><input id="stPattern" value="'+esc(editing?editing.pattern||"":"")+'" placeholder="e.g. V2 auxiliary"></label>'
+    + '<label class="field"><span>Picture clue (one emoji)</span><input id="stClue" value="'+esc(editing?editing.clue||"⭐":"⭐")+'" maxlength="4"></label>'
+    + '</div>'
+    + '<div class="row-actions">'
+    + '<button class="btn btn-ghost" id="stSplit">Split into carriages</button>'
+    + '<button class="btn btn-ghost" id="stRecord">⏺ Record pronunciation</button>'
+    + '<label class="btn btn-ghost" style="cursor:pointer">⬆ Upload audio<input type="file" id="stUpload" accept="audio/*" hidden></label>'
+    + '<span id="stRecState" class="muted small"></span>'
+    + '</div><div id="stPicker"></div>'
+    + '<p class="msg" id="stMsg" role="status"></p>';
+
+  if(ksStore.added.length){
+    html += '<h3>Your Kashmiri sentences ('+ksStore.added.length+')</h3>';
+    ksStore.added.forEach(function(a){
+      html += '<div class="studio-item"><div class="sent">'
+        + '<div class="txt f-urdu" dir="rtl" style="font-weight:800;font-size:18px">'+esc(joinTokens(meta,a.tokens))+'</div>'
+        + '<div class="meta muted small">'+roleDots(a.tokens)+esc(a.pattern||"My Kashmiri sentence")
+        + (a.meaning?' · '+esc(a.meaning):'')+(a.audioData?' · 🔊 your recording':'')+'</div></div>'
+        + (a.audioData?'<button class="mini-btn" data-st-hear="'+a.id+'" aria-label="Hear your recording">🔊</button>':'')
+        + '<button class="mini-btn" data-st-edit="'+a.id+'" aria-label="Edit">✏️</button>'
+        + '<button class="mini-btn" data-st-del="'+a.id+'" aria-label="Delete">🗑️</button>'
+        + '</div>';
+    });
+  }
+
+  html += '<h3>Correct a built-in Kashmiri sentence</h3>'
+    + '<p class="muted small">Pick a built-in sentence, fix its spelling, transliteration, meaning or pronunciation, and save. '
+    + 'Corrections are badged “corrected by you” and can be restored to the original.</p>'
+    + '<label class="field"><span>Built-in sentence</span><select id="corrSelect" class="f-urdu" dir="rtl">'
+    + '<option value="">Choose a sentence…</option>'+builtinOptions+'</select></label>'
+    + '<div id="corrForm"></div>'
+    + '</section>';
+  box.innerHTML = html;
+  wireStudio(meta, editing);
+}
+
+var pendingAudio = null; /* dataURL recorded/uploaded for the form being filled */
+function wireRecorder(recordBtnId, uploadId, stateId, onAudio){
+  var btn = $(recordBtnId), stateEl = $(stateId);
+  if(btn) btn.addEventListener("click", function(){
+    if(state.rec && state.rec.active){
+      state.rec.stop(); return;
+    }
+    if(!navigator.mediaDevices || !window.MediaRecorder){
+      stateEl.textContent = "Recording is not available in this browser — upload an audio file instead.";
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      var chunks = [];
+      var mr = new MediaRecorder(stream);
+      state.rec = {active:true, stop:function(){ mr.stop(); }};
+      btn.innerHTML = '⏹ Stop recording';
+      stateEl.innerHTML = '<span class="rec-dot">● recording…</span>';
+      mr.ondataavailable = function(e){ if(e.data.size) chunks.push(e.data); };
+      mr.onstop = function(){
+        stream.getTracks().forEach(function(t){t.stop();});
+        state.rec = null;
+        btn.innerHTML = '⏺ Record pronunciation';
+        var blob = new Blob(chunks, {type: mr.mimeType || "audio/webm"});
+        var reader = new FileReader();
+        reader.onload = function(){
+          onAudio(reader.result);
+          stateEl.textContent = "Recording ready — it will be saved with the sentence.";
+        };
+        reader.readAsDataURL(blob);
+      };
+      mr.start();
+    }).catch(function(){
+      stateEl.textContent = "Microphone permission was not given — upload an audio file instead.";
+    });
+  });
+  var up = $(uploadId);
+  if(up) up.addEventListener("change", function(){
+    var f = up.files && up.files[0];
+    if(!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      onAudio(reader.result);
+      stateEl.textContent = "Audio file ready — it will be saved with the sentence.";
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function wireStudio(meta, editing){
+  pendingAudio = editing && editing.audioData ? editing.audioData : null;
+  wireRecorder("stRecord","stUpload","stRecState",function(d){ pendingAudio = d; });
+  var words = [];
+  $("stSplit").addEventListener("click", function(){
+    words = splitWords(meta, $("stText").value);
+    var msg = $("stMsg");
+    if(words.length<2){ msg.textContent="Please type a sentence of at least two words."; msg.className="msg bad"; return; }
+    var trWords = $("stTr").value.trim().split(/\s+/).filter(Boolean);
+    var preset = editing && editing.tokens.length===words.length ? editing.tokens : null;
+    $("stPicker").innerHTML = rolePickerHTML(words, trWords, preset)
+      + '<div class="row-actions"><button class="btn btn-accent" id="stSave">'
+      + (editing?"Save changes":"Add to the Kashmiri pack")+'</button>'
+      + (editing?'<button class="btn btn-ghost" id="stCancelEdit">Cancel editing</button>':'')
+      + '</div>';
+    msg.textContent=""; msg.className="msg";
+    if(editing) $("stCancelEdit").addEventListener("click", function(){
+      state.studioEditId=null; renderStudio();
+    });
+    $("stSave").addEventListener("click", function(){
+      var tokens = readRolePicker(words);
+      var entry = {pattern:$("stPattern").value.trim()||"My Kashmiri sentence",
+        clue:$("stClue").value.trim()||"⭐", meaning:$("stMeaning").value.trim(),
+        tokens:tokens, audioData:pendingAudio||""};
+      if(editing){
+        entry.id = editing.id;
+        ksStore.added = ksStore.added.map(function(a){ return a.id===editing.id?entry:a; });
+        state.studioEditId = null;
+      }else{
+        entry.id = "ks"+Date.now();
+        ksStore.added.push(entry);
+      }
+      saveKs();
+      var list = getSentences("ks");
+      state.guidedIdx["ks"] = list.length-1;
+      renderStudio();
+      if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+      var m = $("stMsg");
+      if(m){ m.textContent="Saved in the Kashmiri pack on this device — find it at the end of Guided Trips."; m.className="msg good"; }
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-st-hear]"), function(el){
+    el.addEventListener("click", function(){
+      var a = ksStore.added.filter(function(x){return x.id===el.getAttribute("data-st-hear");})[0];
+      if(a) playClip(a.audioData);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-st-edit]"), function(el){
+    el.addEventListener("click", function(){
+      state.studioEditId = el.getAttribute("data-st-edit"); renderStudio();
+      $("studio").scrollIntoView({behavior:"smooth"});
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-st-del]"), function(el){
+    el.addEventListener("click", function(){
+      ksStore.added = ksStore.added.filter(function(x){return x.id!==el.getAttribute("data-st-del");});
+      if(state.studioEditId===el.getAttribute("data-st-del")) state.studioEditId=null;
+      saveKs(); renderStudio();
+      if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+    });
+  });
+  $("corrSelect").addEventListener("change", function(){
+    var v = $("corrSelect").value;
+    state.studioCorrectIdx = v==="" ? null : parseInt(v,10);
+    renderCorrectionForm(meta);
+  });
+  if(state.studioCorrectIdx!==null) renderCorrectionForm(meta);
+}
+
+var corrPendingAudio = null;
+function renderCorrectionForm(meta){
+  var i = state.studioCorrectIdx;
+  var box = $("corrForm");
+  if(i===null || !box){ if(box) box.innerHTML=""; return; }
+  var orig = meta.sentences[i];
+  var c = ksStore.corrections[i];
+  var cur = c || orig;
+  corrPendingAudio = c && c.audioData ? c.audioData : null;
+  box.innerHTML =
+    '<div class="form-grid" style="margin-top:12px">'
+    + '<label class="field"><span>Corrected spelling</span><input id="corrText" dir="rtl" class="f-urdu" value="'+esc(joinTokens(meta,cur.tokens))+'"></label>'
+    + '<label class="field"><span>Transliteration</span><input id="corrTr" value="'+esc(cur.tokens.map(function(t){return t[3]||"";}).join(" "))+'"></label>'
+    + '<label class="field"><span>English meaning</span><input id="corrMeaning" value="'+esc(cur.meaning||"")+'"></label>'
+    + '<label class="field"><span>Pattern label</span><input id="corrPattern" value="'+esc(cur.pattern||"")+'"></label>'
+    + '<label class="field"><span>Picture clue (one emoji)</span><input id="corrClue" value="'+esc(cur.clue||"⭐")+'" maxlength="4"></label>'
+    + '</div>'
+    + '<p class="muted small">Original: <span class="f-urdu" dir="rtl">'+esc(orig.text)+'</span> · '+esc(orig.meaning)+'</p>'
+    + '<div class="row-actions">'
+    + '<button class="btn btn-ghost" id="corrSplit">Split into carriages</button>'
+    + '<button class="btn btn-ghost" id="corrRecord">⏺ Record pronunciation</button>'
+    + '<label class="btn btn-ghost" style="cursor:pointer">⬆ Upload audio<input type="file" id="corrUpload" accept="audio/*" hidden></label>'
+    + '<span id="corrRecState" class="muted small">'+(corrPendingAudio?"Your recording is saved for this sentence.":"")+'</span>'
+    + '</div><div id="corrPicker"></div>'
+    + '<p class="msg" id="corrMsg" role="status"></p>'
+    + (c ? '<div class="row-actions"><button class="btn btn-ghost" id="corrRestore">↩ Restore original</button></div>' : '');
+  wireRecorder("corrRecord","corrUpload","corrRecState",function(d){ corrPendingAudio = d; });
+  var words = [];
+  $("corrSplit").addEventListener("click", function(){
+    words = splitWords(meta, $("corrText").value);
+    var msg = $("corrMsg");
+    if(words.length<1){ msg.textContent="Please type the corrected spelling."; msg.className="msg bad"; return; }
+    var trWords = $("corrTr").value.trim().split(/\s+/).filter(Boolean);
+    var preset = cur.tokens.length===words.length ? cur.tokens : null;
+    $("corrPicker").innerHTML = rolePickerHTML(words, trWords, preset)
+      + '<div class="row-actions"><button class="btn btn-accent" id="corrSave">Save correction</button></div>';
+    msg.textContent=""; msg.className="msg";
+    $("corrSave").addEventListener("click", function(){
+      ksStore.corrections[i] = {
+        pattern:$("corrPattern").value.trim()||orig.pattern,
+        clue:$("corrClue").value.trim()||orig.clue,
+        meaning:$("corrMeaning").value.trim()||orig.meaning,
+        tokens:readRolePicker(words),
+        audioData:corrPendingAudio||""
+      };
+      saveKs();
+      renderStudio();
+      if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+      var m = $("corrMsg");
+      if(m){ m.textContent="Correction saved — this sentence is now badged “corrected by you”."; m.className="msg good"; }
+    });
+  });
+  var restore = $("corrRestore");
+  if(restore) restore.addEventListener("click", function(){
+    delete ksStore.corrections[i];
+    saveKs();
+    renderStudio();
+    if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+  });
+}
+
+/* ---------- Shell wiring ---------- */
+function setMode(mode){
+  state.mode = mode;
+  ["guided","free","depot"].forEach(function(m){
+    $("tab-"+m).classList.toggle("active", m===mode);
+  });
+  if(mode==="guided"){ resetGuided(); renderGuided(); }
+  else if(mode==="free"){ renderFree(); }
+  else renderDepot();
+  renderStudio();
+}
+function init(){
+  var sel = $("langSelect");
+  sel.innerHTML = DATA.langs.map(function(l){
+    return '<option value="'+l.code+'">'+esc(l.name)+'</option>';
+  }).join("");
+  sel.value = state.lang;
+  sel.addEventListener("change", function(){
+    state.lang = sel.value;
+    state.freeTrain = [];
+    state.depotOpen[state.lang] = true;
+    setMode(state.mode);
+  });
+  var LANG_CLIPS = {
+    "lang-en": "assets/lang-en.mp3",
+    "lang-es": "assets/lang-es.mp3",
+    "lang-ur": "assets/lang-ur.mp3",
+    "lang-zh": "assets/lang-zh.mp3",
+    "lang-hi": "assets/lang-hi.mp3",
+    "lang-ar": "assets/lang-ar.mp3",
+    "lang-ks": "assets/lang-ks.mp3"
+  };
+  $("langHear").addEventListener("click", function(){
+    playClip(LANG_CLIPS["lang-"+state.lang]);
+  });
+  ["guided","free","depot"].forEach(function(m){
+    $("tab-"+m).addEventListener("click", function(){ setMode(m); });
+  });
+  resetGuided();
+  renderGuided();
+  renderStudio();
+}
+init();
+
+</script>
+</body>
+</html>
