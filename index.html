@@ -219,6 +219,20 @@
   .rp-chip .w{font-weight:800;font-size:18px;margin-bottom:6px}
   .rp-chip select{min-height:40px;border-radius:9px;border:2px solid var(--card-border);font-weight:800;background:var(--card);color:var(--ink);padding:4px 6px}
   .badge{display:inline-block;background:var(--sun);color:#422006;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+  .form-grid .field-wide{grid-column:1/-1}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  /* Kashmiri insert palettes (as in Emu-Amu's Paragraph Builder): tap a
+     letter or mark to insert it at the cursor in the box above. */
+  .ks-inserts{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
+  .ks-ins{min-width:52px;min-height:48px;padding:4px 7px;border:2px solid var(--card-border);border-radius:12px;
+    background:var(--card);color:var(--ink);cursor:pointer;font-weight:800;line-height:1.15;font-family:inherit}
+  .ks-ins:hover{border-color:var(--tile-border)}
+  .ks-ins .g{display:block;font-size:20px;font-family:"Noto Nastaliq Urdu",serif;line-height:1.5}
+  .ks-ins .r{display:block;font-size:11.5px;color:var(--ink-soft)}
+  .ks-ins.roman .g{font-family:"Nunito",sans-serif;font-size:18px;line-height:1.3}
+  .ks-group{width:100%;font-size:12.5px;font-weight:800;color:var(--ink-soft);margin-top:5px}
+  .clipstatus{border:2px dashed var(--card-border);border-radius:14px;padding:11px 13px;
+    line-height:1.55;font-weight:700;margin-top:12px;font-size:14.5px}
   .studio-item{border-top:1px solid var(--card-border);padding:12px 0;display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
   .studio-item .sent{flex:1;min-width:200px}
   .rec-dot{color:var(--cV);font-weight:800}
@@ -296,9 +310,12 @@ try{
   var raw = localStorage.getItem(KS_KEY);
   if(raw){ var parsed = JSON.parse(raw); if(parsed && parsed.added) ksStore = parsed; }
 }catch(e){}
-function saveKs(){
-  try{ localStorage.setItem(KS_KEY, JSON.stringify(ksStore)); }
-  catch(e){ alertMsg("This browser could not save the Kashmiri studio data (storage may be full)."); }
+function saveKs(quiet){
+  try{ localStorage.setItem(KS_KEY, JSON.stringify(ksStore)); return true; }
+  catch(e){
+    if(!quiet) alertMsg("This browser could not save the Kashmiri studio data (storage may be full).");
+    return false;
+  }
 }
 
 /* ---------- State ---------- */
@@ -337,9 +354,12 @@ function getSentences(code){
   var list = meta.sentences.map(function(s, i){
     if(code==="ks" && ksStore.corrections[i]){
       var c = ksStore.corrections[i];
+      /* A correction may hold only a saved recording (text restored to the
+         original): fall back to the built-in text, keep the user's clip. */
+      var toks = c.tokens || s.tokens;
       return {pattern:c.pattern||s.pattern, clue:c.clue||s.clue, meaning:c.meaning||s.meaning,
-        note:s.note, tokens:c.tokens, audio:c.audioData||s.audio, text:joinTokens(meta,c.tokens),
-        corrected:true, builtinIdx:i, originalText:s.text};
+        note:s.note, tokens:toks, audio:c.audioData||s.audio, text:joinTokens(meta,toks),
+        corrected:!!c.tokens, builtinIdx:i, originalText:s.text};
     }
     return {pattern:s.pattern, clue:s.clue, meaning:s.meaning, note:s.note, tokens:s.tokens,
       audio:s.audio, text:s.text, builtinIdx:i};
@@ -682,6 +702,59 @@ function renderFree(){
   wireAddOwn(meta);
 }
 
+/* ---------- Kashmiri insert palettes (as in Paragraph Builder) ---------- */
+var KS_SPELLING_GROUPS = [
+  ["Central vowels & special Kashmiri letters", [
+    ["ٲ","əː"],["أ","ə start"],["إ","ɨ start"],["ۄ","ɔ"],["ۆ","o"],["ؤ","ō"],
+    ["ؠ","ʲ palatal"],["ژ","ts"],["ۍ","ɨ"],["ۓ","ē"]]],
+  ["Central-vowel & vowel marks (add after a letter)", [
+    ["\u0654","ə"],["\u0655","ɨ"],["\u065F","ɨː"],["\u065A","o/e short"],
+    ["\u0656","iː"],["\u0657","uː"]]],
+  ["Standard vowel marks", [
+    ["\u064E","a zabar"],["\u064F","u pesh"],["\u0650","i zer"],["\u0652","jazm"],
+    ["\u0651","tashdīd"],["\u064B","an"],["\u064C","un"],["\u064D","in"]]],
+  ["Unique consonants & secondary articulation", [
+    ["ٹ","ṭ"],["ڈ","ḍ"],["ڑ","ṛ"],["چ","č"],["ش","š"],["ں","ŋ"],["ھ","ʰ aspir."]]]
+];
+var KS_ROMAN = ["ə","ə̄","ɨ","ɨː","ɔ","ʰ","ʲ","ʷ","ṭ","ḍ","ṛ","š","č","ž","ŋ","ā","ī","ū","ē","ō"];
+function ksInsertAt(input, text){
+  var start = typeof input.selectionStart === "number" ? input.selectionStart : input.value.length;
+  var end = typeof input.selectionEnd === "number" ? input.selectionEnd : start;
+  input.value = input.value.slice(0,start) + text + input.value.slice(end);
+  var caret = start + text.length;
+  input.focus();
+  try{ input.setSelectionRange(caret, caret); }catch(e){}
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function ksInsBtn(input, insert, glyph, reading, roman){
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "ks-ins" + (roman ? " roman" : "");
+  b.innerHTML = '<span class="g">' + esc(glyph) + '</span><span class="r">' + esc(reading) + '</span>';
+  b.title = "Insert " + glyph + " — " + reading;
+  b.setAttribute("aria-label", b.title);
+  b.addEventListener("mousedown", function(ev){ ev.preventDefault(); }); /* keep cursor/focus in the box */
+  b.addEventListener("click", function(ev){ ev.preventDefault(); ksInsertAt(input, insert); });
+  return b;
+}
+function buildKsSpelling(rowId, inputId){
+  var row = $(rowId), input = $(inputId); if(!row || !input) return;
+  KS_SPELLING_GROUPS.forEach(function(group){
+    var h = document.createElement("div"); h.className = "ks-group"; h.textContent = group[0]; row.appendChild(h);
+    group[1].forEach(function(item){
+      var combining = item[0].length === 1 && item[0].charCodeAt(0) >= 0x064B && item[0].charCodeAt(0) <= 0x0670;
+      row.appendChild(ksInsBtn(input, item[0], combining ? "◌" + item[0] : item[0], item[1], false));
+    });
+  });
+}
+function buildKsRoman(rowId, inputId){
+  var row = $(rowId), input = $(inputId); if(!row || !input) return;
+  var h = document.createElement("div"); h.className = "ks-group";
+  h.textContent = "Roman / IPA — central vowels, secondary articulation, retroflex & long vowels";
+  row.appendChild(h);
+  var labels={"ə":"ə short","ə̄":"əː long","ɨ":"ɨ short","ɨː":"ɨː long","ɔ":"ɔ open o","ʰ":"aspirated","ʲ":"palatal","ʷ":"labial","ṭ":"retroflex","ḍ":"retroflex","ṛ":"retroflex","š":"sh","č":"ch","ž":"zh","ŋ":"ng","ā":"a long","ī":"i long","ū":"u long","ē":"e long","ō":"o long"};
+  KS_ROMAN.forEach(function(ch){ row.appendChild(ksInsBtn(input, ch, ch, labels[ch]||"insert", true)); });
+}
+
 /* ---------- Add your own sentence ---------- */
 function splitWords(meta, text){
   text = text.trim();
@@ -728,13 +801,23 @@ function addOwnHTML(meta){
   var ksNote = meta.code==="ks"
     ? " Kashmiri sentences you add here are saved in the Kashmiri pack on this device."
     : " It joins Guided Trips for this visit.";
+  var ks = meta.code==="ks";
   return '<section class="card"><h2>✏️ Add your own sentence</h2>'
-    + '<p class="muted">Type a '+esc(meta.name)+' sentence, split it into words, then give each word its carriage colour and part of speech.'+ksNote+'</p>'
+    + '<p class="muted">Type a '+esc(meta.name)+' sentence, split it into words, then give each word its carriage colour and part of speech.'+ksNote
+    + (ks ? ' Tap a letter or mark below a box to insert it at the cursor.' : '')+'</p>'
     + '<div class="form-grid">'
-    + '<label class="field"><span>Sentence'+(meta.code==="zh"?" (separate words with spaces)":"")+'</span>'
-    + '<input id="ownText" dir="'+meta.dir+'" class="'+meta.font+'" placeholder="'+(meta.dir==="rtl"?"…":"Type here…")+'"></label>'
+    + (ks
+      ? '<div class="field-wide"><label class="field"><span>Sentence (کٲشُر)</span>'
+        + '<input id="ownText" dir="rtl" class="f-urdu" placeholder="بہٕ چھُس چاے چوان۔"></label>'
+        + '<div class="ks-inserts" id="ownTextInserts" aria-label="Insert Kashmiri letters and marks"></div></div>'
+      : '<label class="field"><span>Sentence'+(meta.code==="zh"?" (separate words with spaces)":"")+'</span>'
+        + '<input id="ownText" dir="'+meta.dir+'" class="'+meta.font+'" placeholder="'+(meta.dir==="rtl"?"…":"Type here…")+'"></label>')
     + '<label class="field"><span>English meaning</span><input id="ownMeaning" placeholder="What it means"></label>'
-    + '<label class="field"><span>Transliteration (optional, word by word)</span><input id="ownTr" placeholder="e.g. main chāe pītā hū̃"></label>'
+    + (ks
+      ? '<div class="field-wide"><label class="field"><span>Transliteration (optional, word by word)</span>'
+        + '<input id="ownTr" placeholder="e.g. bə chhus čāy čavān"></label>'
+        + '<div class="ks-inserts" id="ownTrInserts" aria-label="Insert Roman and IPA signs"></div></div>'
+      : '<label class="field"><span>Transliteration (optional, word by word)</span><input id="ownTr" placeholder="e.g. main chāe pītā hū̃"></label>')
     + '<label class="field"><span>Pattern label (optional)</span><input id="ownPattern" placeholder="e.g. My SOV sentence"></label>'
     + '</div>'
     + '<div class="row-actions"><button class="btn btn-primary" id="ownSplit">Split into carriages</button></div>'
@@ -743,6 +826,10 @@ function addOwnHTML(meta){
     + '</section>';
 }
 function wireAddOwn(meta){
+  if(meta.code==="ks"){
+    buildKsSpelling("ownTextInserts","ownText");
+    buildKsRoman("ownTrInserts","ownTr");
+  }
   var words = [];
   $("ownSplit").addEventListener("click", function(){
     words = splitWords(meta, $("ownText").value);
@@ -780,25 +867,37 @@ function renderStudio(){
   var builtinOptions = meta.sentences.map(function(s,i){
     var c = ksStore.corrections[i];
     return '<option value="'+i+'"'+(state.studioCorrectIdx===i?" selected":"")+'>'
-      + esc(c ? joinTokens(meta,c.tokens) : s.text) + (c ? " (corrected by you)" : "") + '</option>';
+      + esc(c && c.tokens ? joinTokens(meta,c.tokens) : s.text)
+      + (c && c.tokens ? " (corrected by you)" : (c && c.audioData ? " (your recording)" : "")) + '</option>';
   }).join("");
   var html = '<section class="card"><h2>🎙️ Kashmiri Sentence Studio</h2>'
     + '<p class="muted">Add Kashmiri sentences in your own spelling and voice, or correct a built-in sentence. '
     + 'Central vowels (ə, ɨ, əː — ٔ ٕ ٲ) and palatalisation (ʲ) belong in the spelling and transliteration. '
-    + 'Studio sentences and corrections are saved in this browser on this device and stay in the Kashmiri pack here.</p>'
+    + 'Tap a letter or mark below a box to insert it at the cursor. '
+    + 'Studio sentences and corrections are saved in this browser on this device and stay in the Kashmiri pack here. '
+    + '<strong>Your existing audio stays intact and playable while you edit</strong> — recording or uploading only makes a preview, '
+    + 'and the old clip is replaced only when you save with that new preview ready.</p>'
 
     + '<h3>'+(editing ? "Edit your Kashmiri sentence" : "Add a Kashmiri sentence in your own voice")+'</h3>'
     + '<div class="form-grid">'
-    + '<label class="field"><span>Spelling (کٲشُر)</span><input id="stText" dir="rtl" class="f-urdu" value="'+esc(editing?joinTokens(meta,editing.tokens):"")+'" placeholder="بہٕ چھُس چاے چوان۔"></label>'
-    + '<label class="field"><span>Transliteration (ə, ɨ, ʲ…)</span><input id="stTr" value="'+esc(editing?editing.tokens.map(function(t){return t[3]||"";}).join(" "):"")+'" placeholder="bə chhus čāy čavān"></label>'
+    + '<div class="field-wide"><label class="field"><span>Spelling (کٲشُر)</span><input id="stText" dir="rtl" class="f-urdu" value="'+esc(editing?joinTokens(meta,editing.tokens):"")+'" placeholder="بہٕ چھُس چاے چوان۔"></label>'
+    + '<div class="ks-inserts" id="stTextInserts" aria-label="Insert Kashmiri letters and marks"></div></div>'
+    + '<div class="field-wide"><label class="field"><span>Transliteration (ə, ɨ, ʲ…)</span><input id="stTr" value="'+esc(editing?editing.tokens.map(function(t){return t[3]||"";}).join(" "):"")+'" placeholder="bə chhus čāy čavān"></label>'
+    + '<div class="ks-inserts" id="stTrInserts" aria-label="Insert Roman and IPA signs"></div></div>'
     + '<label class="field"><span>English meaning</span><input id="stMeaning" value="'+esc(editing?editing.meaning||"":"")+'" placeholder="I drink tea"></label>'
     + '<label class="field"><span>Pattern label</span><input id="stPattern" value="'+esc(editing?editing.pattern||"":"")+'" placeholder="e.g. V2 auxiliary"></label>'
     + '<label class="field"><span>Picture clue (one emoji)</span><input id="stClue" value="'+esc(editing?editing.clue||"⭐":"⭐")+'" maxlength="4"></label>'
     + '</div>'
+    + '<div class="clipstatus" id="stClipStatus" role="status"></div>'
     + '<div class="row-actions">'
     + '<button class="btn btn-ghost" id="stSplit">Split into carriages</button>'
+    + '<button class="btn btn-ghost" id="stPlayCurrent">▶ Play current clip</button>'
     + '<button class="btn btn-ghost" id="stRecord">⏺ Record pronunciation</button>'
     + '<label class="btn btn-ghost" style="cursor:pointer">⬆ Upload audio<input type="file" id="stUpload" accept="audio/*" hidden></label>'
+    + '<button class="btn btn-ghost" id="stPlayPreview">▶ Play new preview</button>'
+    + '<button class="btn btn-ghost" id="stDiscardPreview">Discard new preview</button>'
+    + '<button class="btn btn-ghost" id="stRemoveAudio" hidden>Remove my saved recording</button>'
+    + (editing ? '<button class="btn btn-ghost" id="stCancelEdit">Cancel editing</button>' : '')
     + '<span id="stRecState" class="muted small"></span>'
     + '</div><div id="stPicker"></div>'
     + '<p class="msg" id="stMsg" role="status"></p>';
@@ -819,7 +918,8 @@ function renderStudio(){
 
   html += '<h3>Correct a built-in Kashmiri sentence</h3>'
     + '<p class="muted small">Pick a built-in sentence, fix its spelling, transliteration, meaning or pronunciation, and save. '
-    + 'Corrections are badged “corrected by you” and can be restored to the original.</p>'
+    + 'Corrections are badged “corrected by you” and can be restored to the original. '
+    + 'Restoring the original text keeps your saved recording — removing that recording is a separate, confirmed step.</p>'
     + '<label class="field"><span>Built-in sentence</span><select id="corrSelect" class="f-urdu" dir="rtl">'
     + '<option value="">Choose a sentence…</option>'+builtinOptions+'</select></label>'
     + '<div id="corrForm"></div>'
@@ -854,7 +954,7 @@ function wireRecorder(recordBtnId, uploadId, stateId, onAudio){
         var reader = new FileReader();
         reader.onload = function(){
           onAudio(reader.result);
-          stateEl.textContent = "Recording ready — it will be saved with the sentence.";
+          stateEl.textContent = "Recording ready as a preview only — the existing clip is still intact. Play the preview, then save to replace it.";
         };
         reader.readAsDataURL(blob);
       };
@@ -866,19 +966,85 @@ function wireRecorder(recordBtnId, uploadId, stateId, onAudio){
   var up = $(uploadId);
   if(up) up.addEventListener("change", function(){
     var f = up.files && up.files[0];
+    up.value = "";
     if(!f) return;
+    if(f.size > 2500000){
+      stateEl.textContent = "That clip is too large to keep on this device ("+Math.round(f.size/1024)+" KB). Please use a short, compressed clip. The existing clip is untouched.";
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function(){
       onAudio(reader.result);
-      stateEl.textContent = "Audio file ready — it will be saved with the sentence.";
+      stateEl.textContent = "Audio file ready as a preview only — the existing clip is still intact. Play the preview, then save to replace it.";
     };
     reader.readAsDataURL(f);
   });
 }
 
 function wireStudio(meta, editing){
-  pendingAudio = editing && editing.audioData ? editing.audioData : null;
-  wireRecorder("stRecord","stUpload","stRecState",function(d){ pendingAudio = d; });
+  buildKsSpelling("stTextInserts","stText");
+  buildKsRoman("stTrInserts","stTr");
+  /* Pending audio is a preview only. It never touches the saved sentence
+     until Save; cancelling, discarding, or saving text only keeps the
+     existing clip exactly as it was. */
+  pendingAudio = null;
+  function existingAudio(){ return editing && editing.audioData ? editing.audioData : ""; }
+  function spellingChanged(){
+    return !!(editing && $("stText").value.trim() !== joinTokens(meta,editing.tokens));
+  }
+  function updateClipUI(){
+    var cur = existingAudio(), hasNew = !!pendingAudio;
+    $("stPlayCurrent").disabled = !cur;
+    $("stPlayPreview").disabled = !hasNew;
+    $("stDiscardPreview").disabled = !hasNew;
+    var rm = $("stRemoveAudio");
+    rm.hidden = !cur;
+    if(!cur){ rm.textContent = "Remove my saved recording"; rm.removeAttribute("data-armed"); }
+    var html = cur
+      ? "🔊 <strong>Current clip:</strong> your saved recording — it stays intact and playable while you edit."
+      : "🔇 <strong>Current clip:</strong> none saved for this sentence yet.";
+    if(hasNew) html += "<br>🆕 A new clip is ready as a <strong>preview</strong>. The current clip is still intact and will keep playing until you tap <strong>"+(editing?"Save changes":"Add to the Kashmiri pack")+"</strong>.";
+    else if(cur && spellingChanged()) html += "<br>⚠️ The spelling has changed, so saving text only will keep the old recording, which may no longer match. Record or upload a new clip and save with it when ready.";
+    else if(cur) html += "<br>Saving text only, or cancelling, leaves this clip unchanged. Removing it is a separate, confirmed step.";
+    $("stClipStatus").innerHTML = html;
+  }
+  wireRecorder("stRecord","stUpload","stRecState",function(d){ pendingAudio = d; updateClipUI(); });
+  $("stText").addEventListener("input", updateClipUI);
+  $("stPlayCurrent").addEventListener("click", function(){ playClip(existingAudio()); });
+  $("stPlayPreview").addEventListener("click", function(){ if(pendingAudio) playClip(pendingAudio); });
+  $("stDiscardPreview").addEventListener("click", function(){
+    pendingAudio = null; updateClipUI();
+    $("stRecState").textContent = "New preview discarded — the existing clip is untouched.";
+  });
+  $("stRemoveAudio").addEventListener("click", function(){
+    var btn = this;
+    if(!editing || !editing.audioData) return;
+    if(btn.getAttribute("data-armed") !== "1"){
+      btn.setAttribute("data-armed","1");
+      btn.textContent = "Tap again to remove my recording";
+      setTimeout(function(){ btn.removeAttribute("data-armed"); btn.textContent = "Remove my saved recording"; }, 4000);
+      return;
+    }
+    var snap = editing.audioData;
+    editing.audioData = "";
+    if(!saveKs(true)){
+      editing.audioData = snap;
+      $("stRecState").textContent = "Could not remove it — storage error; your recording is still there.";
+    }else{
+      var hear = document.querySelector('[data-st-hear="'+editing.id+'"]');
+      if(hear) hear.remove();
+      $("stRecState").textContent = "Your saved recording was removed. The sentence text is unchanged.";
+      if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+    }
+    updateClipUI();
+  });
+  if(editing) $("stCancelEdit").addEventListener("click", function(){
+    pendingAudio = null;
+    state.studioEditId = null; renderStudio();
+    var m = $("stMsg");
+    if(m){ m.textContent = "Editing cancelled — the saved sentence and its existing clip are untouched."; m.className = "msg good"; }
+  });
+  updateClipUI();
   var words = [];
   $("stSplit").addEventListener("click", function(){
     words = splitWords(meta, $("stText").value);
@@ -889,32 +1055,47 @@ function wireStudio(meta, editing){
     $("stPicker").innerHTML = rolePickerHTML(words, trWords, preset)
       + '<div class="row-actions"><button class="btn btn-accent" id="stSave">'
       + (editing?"Save changes":"Add to the Kashmiri pack")+'</button>'
-      + (editing?'<button class="btn btn-ghost" id="stCancelEdit">Cancel editing</button>':'')
       + '</div>';
     msg.textContent=""; msg.className="msg";
-    if(editing) $("stCancelEdit").addEventListener("click", function(){
-      state.studioEditId=null; renderStudio();
-    });
     $("stSave").addEventListener("click", function(){
       var tokens = readRolePicker(words);
+      var withNewAudio = !!pendingAudio;
+      var keptOld = !withNewAudio && !!existingAudio();
+      var changed = spellingChanged();
+      /* Text-only save keeps the old clip; a new preview replaces it only now. */
       var entry = {pattern:$("stPattern").value.trim()||"My Kashmiri sentence",
         clue:$("stClue").value.trim()||"⭐", meaning:$("stMeaning").value.trim(),
-        tokens:tokens, audioData:pendingAudio||""};
+        tokens:tokens, audioData:pendingAudio || existingAudio() || ""};
+      var snapAdded = ksStore.added;
       if(editing){
         entry.id = editing.id;
         ksStore.added = ksStore.added.map(function(a){ return a.id===editing.id?entry:a; });
-        state.studioEditId = null;
       }else{
         entry.id = "ks"+Date.now();
-        ksStore.added.push(entry);
+        ksStore.added = ksStore.added.concat([entry]);
       }
-      saveKs();
+      if(!saveKs(true)){
+        ksStore.added = snapAdded;
+        var fm = $("stMsg");
+        if(fm){ fm.textContent="Could not save — browser storage is full, so nothing was changed and the existing clip is still intact. Your new preview is kept; try a shorter clip."; fm.className="msg bad"; }
+        updateClipUI();
+        return;
+      }
+      pendingAudio = null;
+      if(editing) state.studioEditId = null;
       var list = getSentences("ks");
       state.guidedIdx["ks"] = list.length-1;
       renderStudio();
       if(state.mode==="guided"){ resetGuided(); renderGuided(); }
       var m = $("stMsg");
-      if(m){ m.textContent="Saved in the Kashmiri pack on this device — find it at the end of Guided Trips."; m.className="msg good"; }
+      if(m){
+        m.textContent = withNewAudio
+          ? "Saved in the Kashmiri pack on this device with your new recording — find it at the end of Guided Trips."
+          : (keptOld && changed
+            ? "⚠️ Text saved and the old clip kept, but the spelling changed, so the old recording may no longer match. Record or upload a new clip and save again when ready."
+            : "Saved in the Kashmiri pack on this device — find it at the end of Guided Trips."+(keptOld?" The existing clip was kept unchanged.":""));
+        m.className="msg good";
+      }
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-st-hear]"), function(el){
@@ -952,26 +1133,98 @@ function renderCorrectionForm(meta){
   if(i===null || !box){ if(box) box.innerHTML=""; return; }
   var orig = meta.sentences[i];
   var c = ksStore.corrections[i];
-  var cur = c || orig;
-  corrPendingAudio = c && c.audioData ? c.audioData : null;
+  /* cur may be an audio-only correction (text restored, recording kept). */
+  var curTokens = (c && c.tokens) || orig.tokens;
+  var cur = {pattern:(c&&c.pattern)||orig.pattern, clue:(c&&c.clue)||orig.clue,
+    meaning:(c&&c.meaning)||orig.meaning, tokens:curTokens};
+  /* Preview only: the saved/built-in clip stays intact until Save. */
+  corrPendingAudio = null;
   box.innerHTML =
     '<div class="form-grid" style="margin-top:12px">'
-    + '<label class="field"><span>Corrected spelling</span><input id="corrText" dir="rtl" class="f-urdu" value="'+esc(joinTokens(meta,cur.tokens))+'"></label>'
-    + '<label class="field"><span>Transliteration</span><input id="corrTr" value="'+esc(cur.tokens.map(function(t){return t[3]||"";}).join(" "))+'"></label>'
+    + '<div class="field-wide"><label class="field"><span>Corrected spelling</span><input id="corrText" dir="rtl" class="f-urdu" value="'+esc(joinTokens(meta,cur.tokens))+'"></label>'
+    + '<div class="ks-inserts" id="corrTextInserts" aria-label="Insert Kashmiri letters and marks"></div></div>'
+    + '<div class="field-wide"><label class="field"><span>Transliteration</span><input id="corrTr" value="'+esc(cur.tokens.map(function(t){return t[3]||"";}).join(" "))+'"></label>'
+    + '<div class="ks-inserts" id="corrTrInserts" aria-label="Insert Roman and IPA signs"></div></div>'
     + '<label class="field"><span>English meaning</span><input id="corrMeaning" value="'+esc(cur.meaning||"")+'"></label>'
     + '<label class="field"><span>Pattern label</span><input id="corrPattern" value="'+esc(cur.pattern||"")+'"></label>'
     + '<label class="field"><span>Picture clue (one emoji)</span><input id="corrClue" value="'+esc(cur.clue||"⭐")+'" maxlength="4"></label>'
     + '</div>'
     + '<p class="muted small">Original: <span class="f-urdu" dir="rtl">'+esc(orig.text)+'</span> · '+esc(orig.meaning)+'</p>'
+    + '<div class="clipstatus" id="corrClipStatus" role="status"></div>'
     + '<div class="row-actions">'
     + '<button class="btn btn-ghost" id="corrSplit">Split into carriages</button>'
+    + '<button class="btn btn-ghost" id="corrPlayCurrent">▶ Play current clip</button>'
     + '<button class="btn btn-ghost" id="corrRecord">⏺ Record pronunciation</button>'
     + '<label class="btn btn-ghost" style="cursor:pointer">⬆ Upload audio<input type="file" id="corrUpload" accept="audio/*" hidden></label>'
-    + '<span id="corrRecState" class="muted small">'+(corrPendingAudio?"Your recording is saved for this sentence.":"")+'</span>'
+    + '<button class="btn btn-ghost" id="corrPlayPreview">▶ Play new preview</button>'
+    + '<button class="btn btn-ghost" id="corrDiscardPreview">Discard new preview</button>'
+    + '<button class="btn btn-ghost" id="corrRemoveAudio" hidden>Remove my saved recording</button>'
+    + '<button class="btn btn-ghost" id="corrCancel">Cancel editing</button>'
+    + '<span id="corrRecState" class="muted small"></span>'
     + '</div><div id="corrPicker"></div>'
     + '<p class="msg" id="corrMsg" role="status"></p>'
-    + (c ? '<div class="row-actions"><button class="btn btn-ghost" id="corrRestore">↩ Restore original</button></div>' : '');
-  wireRecorder("corrRecord","corrUpload","corrRecState",function(d){ corrPendingAudio = d; });
+    + (c && c.tokens ? '<div class="row-actions"><button class="btn btn-ghost" id="corrRestore">↩ Restore original text</button></div>' : '');
+  buildKsSpelling("corrTextInserts","corrText");
+  buildKsRoman("corrTrInserts","corrTr");
+  function savedMine(){ var cc = ksStore.corrections[i]; return cc && cc.audioData ? cc.audioData : ""; }
+  function existingAudio(){ return savedMine() || orig.audio || ""; }
+  function spellingChanged(){ return $("corrText").value.trim() !== joinTokens(meta,cur.tokens); }
+  function updateClipUI(){
+    var mine = savedMine(), curClip = existingAudio(), hasNew = !!corrPendingAudio;
+    $("corrPlayCurrent").disabled = !curClip;
+    $("corrPlayPreview").disabled = !hasNew;
+    $("corrDiscardPreview").disabled = !hasNew;
+    var rm = $("corrRemoveAudio");
+    rm.hidden = !mine;
+    if(!mine){ rm.textContent = "Remove my saved recording"; rm.removeAttribute("data-armed"); }
+    var html = mine
+      ? "🔊 <strong>Current clip:</strong> your saved recording — it stays intact and playable while you edit."
+      : (orig.audio
+        ? "🔊 <strong>Current clip:</strong> the built-in recording — it stays intact and playable while you edit."
+        : "🔇 <strong>Current clip:</strong> none yet for this sentence.");
+    if(hasNew) html += "<br>🆕 A new clip is ready as a <strong>preview</strong>. The current clip is still intact and will keep playing until you tap <strong>Save correction</strong>.";
+    else if(curClip && spellingChanged()) html += "<br>⚠️ The spelling has changed, so saving text only will keep the old recording, which may no longer match. Record or upload a new clip and save with it when ready.";
+    else if(curClip) html += "<br>Saving text only, or cancelling, leaves this clip unchanged."+(mine?" Removing your recording is a separate, confirmed step.":"");
+    $("corrClipStatus").innerHTML = html;
+  }
+  wireRecorder("corrRecord","corrUpload","corrRecState",function(d){ corrPendingAudio = d; updateClipUI(); });
+  $("corrText").addEventListener("input", updateClipUI);
+  $("corrPlayCurrent").addEventListener("click", function(){ playClip(existingAudio()); });
+  $("corrPlayPreview").addEventListener("click", function(){ if(corrPendingAudio) playClip(corrPendingAudio); });
+  $("corrDiscardPreview").addEventListener("click", function(){
+    corrPendingAudio = null; updateClipUI();
+    $("corrRecState").textContent = "New preview discarded — the existing clip is untouched.";
+  });
+  $("corrRemoveAudio").addEventListener("click", function(){
+    var btn = this, cc = ksStore.corrections[i];
+    if(!cc || !cc.audioData) return;
+    if(btn.getAttribute("data-armed") !== "1"){
+      btn.setAttribute("data-armed","1");
+      btn.textContent = "Tap again to remove my recording";
+      setTimeout(function(){ btn.removeAttribute("data-armed"); btn.textContent = "Remove my saved recording"; }, 4000);
+      return;
+    }
+    var snap = cc;
+    if(cc.tokens){ ksStore.corrections[i] = {pattern:cc.pattern, clue:cc.clue, meaning:cc.meaning, tokens:cc.tokens, audioData:""}; }
+    else delete ksStore.corrections[i];
+    if(!saveKs(true)){
+      ksStore.corrections[i] = snap;
+      $("corrRecState").textContent = "Could not remove it — storage error; your recording is still there.";
+    }else{
+      $("corrRecState").textContent = orig.audio
+        ? "Your recording was removed — the built-in clip plays for this sentence again."
+        : "Your recording was removed. The sentence text is unchanged.";
+      if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+    }
+    updateClipUI();
+  });
+  $("corrCancel").addEventListener("click", function(){
+    corrPendingAudio = null;
+    renderCorrectionForm(meta);
+    var m = $("corrMsg");
+    if(m){ m.textContent = "Editing cancelled — text restored and the existing clip is untouched."; m.className = "msg good"; }
+  });
+  updateClipUI();
   var words = [];
   $("corrSplit").addEventListener("click", function(){
     words = splitWords(meta, $("corrText").value);
@@ -983,26 +1236,64 @@ function renderCorrectionForm(meta){
       + '<div class="row-actions"><button class="btn btn-accent" id="corrSave">Save correction</button></div>';
     msg.textContent=""; msg.className="msg";
     $("corrSave").addEventListener("click", function(){
+      var withNewAudio = !!corrPendingAudio;
+      var keptOld = !withNewAudio && !!existingAudio();
+      var changed = spellingChanged();
+      var snap = ksStore.corrections[i];
+      /* Text-only save keeps the old clip (saved recording, else built-in);
+         a new preview replaces it only now, on Save. */
       ksStore.corrections[i] = {
         pattern:$("corrPattern").value.trim()||orig.pattern,
         clue:$("corrClue").value.trim()||orig.clue,
         meaning:$("corrMeaning").value.trim()||orig.meaning,
         tokens:readRolePicker(words),
-        audioData:corrPendingAudio||""
+        audioData:corrPendingAudio || savedMine() || ""
       };
-      saveKs();
+      if(!saveKs(true)){
+        if(snap) ksStore.corrections[i] = snap; else delete ksStore.corrections[i];
+        var fm = $("corrMsg");
+        if(fm){ fm.textContent="Could not save — browser storage is full, so nothing was changed and the old clip is still intact. Your new preview is kept; try a shorter clip."; fm.className="msg bad"; }
+        updateClipUI();
+        return;
+      }
+      corrPendingAudio = null;
       renderStudio();
       if(state.mode==="guided"){ resetGuided(); renderGuided(); }
       var m = $("corrMsg");
-      if(m){ m.textContent="Correction saved — this sentence is now badged “corrected by you”."; m.className="msg good"; }
+      if(m){
+        m.textContent = withNewAudio
+          ? "Correction and new audio saved together — this sentence is now badged “corrected by you” and your new clip plays for it."
+          : (keptOld && changed
+            ? "⚠️ Text saved and the old clip kept, but the spelling changed, so the old recording may no longer match. Record or upload a new clip and save again when ready."
+            : "Correction saved — this sentence is now badged “corrected by you”."+(keptOld?" The existing clip was kept unchanged.":""));
+        m.className="msg good";
+      }
     });
   });
   var restore = $("corrRestore");
   if(restore) restore.addEventListener("click", function(){
-    delete ksStore.corrections[i];
-    saveKs();
+    /* Restoring text never deletes a saved recording: keep it as an
+       audio-only correction; removing it is separate and confirmed. */
+    var snap = ksStore.corrections[i];
+    var mine = savedMine();
+    if(mine) ksStore.corrections[i] = {audioData:mine};
+    else delete ksStore.corrections[i];
+    if(!saveKs(true)){
+      if(snap) ksStore.corrections[i] = snap; else delete ksStore.corrections[i];
+      var fm = $("corrMsg");
+      if(fm){ fm.textContent="Could not restore — storage error; nothing was changed and your recording is still there."; fm.className="msg bad"; }
+      return;
+    }
+    corrPendingAudio = null;
     renderStudio();
     if(state.mode==="guided"){ resetGuided(); renderGuided(); }
+    var m = $("corrMsg");
+    if(m){
+      m.textContent = mine
+        ? "Original text restored. Your saved recording was kept — remove it separately below if you want the built-in clip back."
+        : "Original text restored.";
+      m.className = "msg good";
+    }
   });
 }
 
